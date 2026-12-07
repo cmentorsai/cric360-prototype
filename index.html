@@ -120,7 +120,7 @@ textarea{height:80px;padding:10px 12px;resize:vertical}
 <div id="app"><div class="demo"><b>cric360 prototype</b><span>Loading the demo…</span></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
-const KEY='cric360-demo-v2';
+const KEY='cric360-demo-v3';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const first=n=>String(n).split(' ')[0];
@@ -139,6 +139,7 @@ function seed(){return{
   o_priya:{id:'o_priya',name:'Priya (own library)',kind:'personal',centric:'player',plan:'Player Free',status:'Active'},
   o_anil:{id:'o_anil',name:'Anil Kumar Spin Coaching',kind:'coach',centric:'coach',plan:'Coach',status:'Active'},
   o_vik:{id:'o_vik',name:'Vikram Rao Coaching',kind:'coach',centric:'coach',plan:'Coach',status:'Active'},
+  o_san:{id:'o_san',name:'Sanjay Iyer Batting Clinic',kind:'coach',centric:'coach',plan:'Coach',status:'Active'},
   o_elite:{id:'o_elite',name:'Elite Cricket Academy',kind:'academy',centric:'coach',plan:'Academy',status:'Active',manager:true},
   o_deccan:{id:'o_deccan',name:'Deccan Cricket Academy',kind:'academy',centric:'coach',plan:'Academy trial',status:'Trial, 6 days left'},
   o_sunrise:{id:'o_sunrise',name:'Sunrise Cricket Club',kind:'academy',centric:'player',plan:'Academy',status:'Payment failed'}
@@ -150,6 +151,7 @@ function seed(){return{
   meera:{id:'meera',name:'Meera Nair',age:17,academy:'o_elite',guardian:'Sunita Nair',consent:true},
   anil:{id:'anil',name:'Anil Kumar',coach:['o_anil']},
   vikram:{id:'vikram',name:'Vikram Rao',coach:['o_elite','o_vik','o_deccan'],grantTag:true},
+  sanjay:{id:'sanjay',name:'Sanjay Iyer',coach:['o_elite','o_san']},
   priya:{id:'priya',name:'Priya Nair',personal:'o_priya',editor:'cric360 pool'},
   farah:{id:'farah',name:'Farah Sheikh',editor:'cric360 pool'},
   ravi:{id:'ravi',name:'Ravi Menon',owner:['o_elite']},
@@ -159,13 +161,17 @@ function seed(){return{
   sahil:{id:'sahil',name:'Sahil Verma',age:16,academy:'o_elite',consent:true},
   arjun:{id:'arjun',name:'Arjun Reddy',age:20},
   nikhil:{id:'nikhil',name:'Nikhil Rao',age:23},
+  tanvi:{id:'tanvi',name:'Tanvi Joshi',age:21},
+  kabir:{id:'kabir',name:'Kabir Shah',age:19},
   dhead:{id:'dhead',name:'Deccan head coach'}
  },
  links:[
   {coach:'vikram',player:'aisha',org:'o_elite',status:'active'},{coach:'vikram',player:'dev',org:'o_elite',status:'active'},{coach:'vikram',player:'meera',org:'o_elite',status:'active'},
   {coach:'vikram',player:'rohan',org:'o_elite',status:'active'},{coach:'vikram',player:'sahil',org:'o_elite',status:'active'},{coach:'vikram',player:'karan',org:'o_elite',status:'consent'},
   {coach:'anil',player:'dev',org:'o_anil',status:'active'},{coach:'anil',player:'rahul',org:'o_anil',status:'invited'},
-  {coach:'vikram',player:'arjun',org:'o_deccan',status:'active'},{coach:'vikram',player:'nikhil',org:'o_vik',status:'active'}
+  {coach:'vikram',player:'arjun',org:'o_deccan',status:'active'},{coach:'vikram',player:'nikhil',org:'o_vik',status:'active'},
+  {coach:'sanjay',player:'rohan',org:'o_elite',status:'active'},{coach:'sanjay',player:'sahil',org:'o_elite',status:'active'},
+  {coach:'sanjay',player:'tanvi',org:'o_san',status:'active'},{coach:'sanjay',player:'kabir',org:'o_san',status:'active'}
  ],
  sessions:[
   mk({id:'s1',title:'Own nets · pull shot',type:'Nets',date:'Tue 2 Dec',owner:'dev',org:'o_dev',player:'dev',balls:18,stage:'mine',sharedWith:['vikram']}),
@@ -179,17 +185,21 @@ function seed(){return{
   mk({id:'s9',title:'Club match',type:'Match',date:'Sun 23 Nov',owner:'priya',org:'o_priya',player:'priya',balls:31,stage:'mine'}),
   mk({id:'s10',title:'Bowling nets · length',type:'Nets',date:'Wed 3 Dec',owner:'vikram',org:'o_elite',player:'aisha',balls:18,stage:'shared',sharedWith:['aisha'],editor:'farah',progress:18,key:[1,4,7,12],notes:{4:'Front knee braced well here.'},summary:'Consistent length; work on the yorker.',rating:3,drill:{text:'30 balls at the shoe target',due:'Fri 12 Dec'}}),
   mk({id:'s11',title:'Throwdowns · short ball',type:'Throwdowns',date:'Sat 29 Nov',owner:'dev',org:'o_dev',player:'dev',balls:14,stage:'mine'}),
-  mk({id:'s12',title:'Private nets · cover drive',type:'Nets',date:'Fri 5 Dec',owner:'vikram',org:'o_vik',player:'nikhil',balls:16,stage:'ready',editor:'farah',progress:16})
+  mk({id:'s12',title:'Private nets · cover drive',type:'Nets',date:'Fri 5 Dec',owner:'vikram',org:'o_vik',player:'nikhil',balls:16,stage:'ready',editor:'farah',progress:16}),
+  mk({id:'s13',title:'Academy nets · playing spin',type:'Nets',date:'Fri 5 Dec',owner:'sanjay',org:'o_elite',player:'rohan',balls:18,stage:'shared',sharedWith:['rohan'],editor:'farah',progress:18,key:[2,7,11],notes:{7:'Good stride to the pitch of the ball.'},summary:'Using the feet well against spin.',rating:4,drill:{text:'20 balls coming down the track',due:'Sat 13 Dec'}}),
+  mk({id:'s14',title:'Academy nets · leaving outside off',type:'Nets',date:'Today',owner:'sanjay',org:'o_elite',player:'sahil',balls:20,stage:'waiting'}),
+  mk({id:'s15',title:'Clinic · back-foot defence',type:'Nets',date:'Sat 6 Dec',owner:'sanjay',org:'o_san',player:'tanvi',balls:16,views:['front','side'],stage:'ready',editor:'priya',progress:16}),
+  mk({id:'s16',title:'Clinic · cover drive',type:'Nets',date:'Tue 2 Dec',owner:'sanjay',org:'o_san',player:'kabir',balls:14,stage:'shared',sharedWith:['kabir'],editor:'farah',progress:14,key:[1,5,9],notes:{5:'Head over the ball. That is the one.'},summary:'Drive is cleaner when the front foot goes to the line.',rating:3})
  ],
  rules:[{id:'r1',by:'coach',who:'vikram',editor:'priya'}],
- usage:{o_rahul:{st:1.6,stMax:2,ai:0,aiMax:0},o_dev:{st:21.4,stMax:25,ai:286,aiMax:300},o_priya:{st:0.8,stMax:2,ai:0,aiMax:0},o_anil:{st:38,stMax:100,ai:640,aiMax:1500},o_vik:{st:12,stMax:100,ai:120,aiMax:1500},o_elite:{st:412,stMax:500,ai:1240,aiMax:5000},o_deccan:{st:60,stMax:500,ai:300,aiMax:5000}},
+ usage:{o_rahul:{st:1.6,stMax:2,ai:0,aiMax:0},o_dev:{st:21.4,stMax:25,ai:286,aiMax:300},o_priya:{st:0.8,stMax:2,ai:0,aiMax:0},o_anil:{st:38,stMax:100,ai:640,aiMax:1500},o_vik:{st:12,stMax:100,ai:120,aiMax:1500},o_san:{st:6,stMax:100,ai:80,aiMax:1500},o_elite:{st:412,stMax:500,ai:1240,aiMax:5000},o_deccan:{st:60,stMax:500,ai:300,aiMax:5000}},
  requests:[],invoices:[],
  grants:[{id:'g1',who:'vikram',what:'Tag and analyse',scope:'Own players',limit:'',on:'12 Nov',active:true},{id:'g2',who:'anil',what:'Run AI auto-tag',scope:'Own players',limit:'300 balls a month',on:'20 Nov',active:true}],
  fees:[{id:'f1',who:'meera',amt:2500,due:'10 Dec',status:'due'},{id:'f2',who:'aisha',amt:2500,due:'10 Dec',status:'paid'},{id:'f3',who:'dev',amt:2500,due:'10 Dec',status:'paid'},{id:'f4',who:'rohan',amt:2500,due:'10 Dec',status:'due'},{id:'f5',who:'sahil',amt:2500,due:'30 Nov',status:'overdue'}],
  att:{aisha:'P',dev:'P',meera:'P',rohan:'P',sahil:'A'},
  coverage:[{id:'c1',org:'o_deccan',by:'vikram',what:'Match vs Elite CA',date:'Sun 14 Dec',status:'Booked'}],
  acad:{share:false,download:false,otp:true},
- notes:{vikram:[{t:'9:10',text:'Dev shared "Own nets · pull shot" with you',read:false}],dev:[{t:'Yesterday',text:'Coach Vikram shared "Academy nets · short ball"',read:false}]},
+ notes:{sanjay:[{t:'8:40',text:'Job closed: "Clinic · back-foot defence" is ready to assess',read:false}],vikram:[{t:'9:10',text:'Dev shared "Own nets · pull shot" with you',read:false}],dev:[{t:'Yesterday',text:'Coach Vikram shared "Academy nets · short ball"',read:false}]},
  log:[{t:'Yesterday',who:'Super admin',text:'Assigned editor Priya Nair to all sessions from Coach Vikram'}]
 }}
 
@@ -224,13 +234,14 @@ const J={
  dev:['My insights: strengths and what to work on, then watch the ball','Filter the library by coach','Compare balls from different coaches','Open your own session and share it','Buy 100 AI balls in My plan'],
  meera:['My insights from Coach Vikram’s sessions','Academy home: pay the December fee by UPI','Open Coach Vikram’s session, mark the drill done','Under 18, but pays directly: no parent approval'],
  anil:['Players → Insights for Dev (only what you can see)','Upload a session for Dev','Switch to Super admin and assign an editor','Switch to Priya to close the job, then assess and share','Invite a player'],
+ sanjay:['Pick Elite or your Batting Clinic at sign-in','Elite: mark attendance, upload for Sahil (academy pays)','Switch to your Batting Clinic from the header','Clinic: assess Tanvi’s session and share it (your plan pays)','Players: academy and private players kept apart'],
  vikram:['Pick a workspace, then switch it from the header','Mark attendance at Elite','Upload, assess and share','Request more storage from the academy','Leave Deccan Cricket Academy'],
  priya:['Open job in Work queue: front and side synced','Accept AI tags and close the job','Check your own library in My library'],
  ravi:['Dashboard: attendance and fees','Approve a coach’s purchase request','Mark a fee paid or send reminders','Book video coverage'],
  admin:['Assign an editor to an unassigned video','Make someone an editor in People','Create an organisation','Mark video coverage filmed'],
  new:['Sign up as a player, coach or academy','Try a date of birth under 18 to see guardian consent']
 };
-const PERS=[['rahul','Solo player','Option 1: own library, a coach invite waiting'],['aisha','Player with an academy coach','Option 2: sees only what the coach shares'],['dev','Player with own library and two coaches','Option 3: Mine, From Coach Vikram, From Coach Anil'],['meera','Academy player, 17','Guardian has consented; pays fees directly'],['anil','Solo coach','Private coaching with his own Coach plan'],['vikram','Academy coach in three places','Elite, his private coaching and Deccan'],['priya','Editor who also plays','Anonymous jobs plus her own library'],['ravi','Academy owner','Elite Cricket Academy, with Academy Manager'],['admin','Super admin','Organisations, editors, grants, coverage'],['new','New user','Self sign-up as player, coach or academy']];
+const PERS=[['rahul','Solo player','Option 1: own library, a coach invite waiting'],['aisha','Player with an academy coach','Option 2: sees only what the coach shares'],['dev','Player with own library and two coaches','Option 3: Mine, From Coach Vikram, From Coach Anil'],['meera','Academy player, 17','Guardian has consented; pays fees directly'],['anil','Solo coach','Private coaching with his own Coach plan'],['sanjay','Academy coach who also coaches solo','Elite Cricket Academy plus his own Batting Clinic'],['vikram','Academy coach in three places','Elite, his private coaching and Deccan'],['priya','Editor who also plays','Anonymous jobs plus her own library'],['ravi','Academy owner','Elite Cricket Academy, with Academy Manager'],['admin','Super admin','Organisations, editors, grants, coverage'],['new','New user','Self sign-up as player, coach or academy']];
 window.C360={J,PERS};
 }
 </script>
