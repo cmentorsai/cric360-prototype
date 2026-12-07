@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cric360 prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday product: a shipped sports-coaching app, calm and exact
+   IDEA the nets session: pitch-green surfaces, ball-by-ball strips, clay for anything from a coach
+   PICTURE the live app itself, every role clickable, video frames drawn as a pitch seen from behind the stumps
+   COLOUR ground off-white, ink deep green-black, pitch green primary, clay for coaches, blue for editors and second coaches
+   TYPE Space Grotesk for titles and figures, Inter for text
+   LAYOUT demo bar on top, app header, nav rail on wide screens and a scrolling tab row on phones, content to 1100px */
+:root{color-scheme:light dark;--bg:light-dark(#F6F7F4,#0F1512);--sf:light-dark(#FFFFFF,#18211C);--ink:light-dark(#14201A,#E8EEEA);--mu:light-dark(#4A5650,#A7B3AC);--ln:light-dark(#E1E6E2,#2A362F);--gr:light-dark(#1F6B45,#4FB283);--grt:light-dark(#DCEBE2,#1C3A2A);--grk:light-dark(#164F33,#BFE6D1);--cl:light-dark(#8A3D12,#F0A57A);--clt:light-dark(#F6DCCB,#3A2418);--bl:light-dark(#1D3F6E,#9CC2F0);--blt:light-dark(#DCE6F3,#1A2A40);--soft:light-dark(#EEF1EF,#1F2A24);--warn:light-dark(#B5471A,#F08A5A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.01em;margin:0;line-height:1.15}
+h1{font-size:clamp(24px,3vw,32px)}h2{font-size:19px}h3{font-size:16px}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--gr)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.demo{background:#14201A;color:#E6EBE8;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px max(16px,3vw);font-size:13px}
+.demo b{font-family:'Space Grotesk',sans-serif;font-size:15px;color:#fff}
+.demo select{background:#1F2C25;border:1px solid #3A4A41;border-radius:8px;height:36px;padding:0 8px;color:#fff;max-width:100%}
+.demo .db{background:transparent;border:1px solid #3A4A41;color:#fff;border-radius:8px;height:36px;padding:0 12px;cursor:pointer}
+.demo .sp{flex:1}
+.top{display:flex;align-items:center;gap:12px;padding:12px max(16px,3vw);background:var(--sf);border-bottom:1px solid var(--ln);flex-wrap:wrap}
+.brand{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;color:var(--gr);display:flex;gap:8px;align-items:center}
+.brand i{width:28px;height:28px;border-radius:8px;background:var(--gr);display:inline-block;position:relative}
+.brand i::after{content:"";position:absolute;inset:7px;border:2px solid #fff;border-radius:50%}
+.wsb{border:1px solid var(--ln);background:var(--soft);border-radius:18px;height:36px;padding:0 14px;font-weight:600;cursor:pointer}
+.who{margin-left:auto;display:flex;gap:10px;align-items:center}
+.bell{position:relative;border:1px solid var(--ln);background:var(--sf);border-radius:10px;width:40px;height:40px;cursor:pointer}
+.bell em{position:absolute;top:-6px;right:-6px;background:var(--warn);color:#fff;font-style:normal;font-size:11px;font-weight:600;border-radius:9px;padding:1px 6px}
+.av{width:36px;height:36px;border-radius:18px;background:var(--grt);color:var(--grk);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px}
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100% - 120px)}
+nav{border-right:1px solid var(--ln);padding:16px 12px;display:flex;flex-direction:column;gap:2px;background:var(--sf)}
+nav .g{font-size:12px;color:var(--mu);padding:12px 12px 4px}
+nav button{text-align:left;border:0;background:transparent;border-radius:8px;padding:10px 12px;cursor:pointer;color:var(--ink)}
+nav button.on{background:var(--grt);color:var(--grk);font-weight:600}
+main{padding:24px max(16px,3vw) 60px;max-width:1140px;width:100%}
+main.solo{max-width:520px;margin:0 auto}
+@media(max-width:860px){.shell{grid-template-columns:minmax(0,1fr)}nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--ln);padding:8px 12px}nav .g{display:none}nav button{flex:none;white-space:nowrap}}
+</style>
+<style>
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:16px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.g2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
+.mu{color:var(--mu)}.sm{font-size:13px}.xs{font-size:12px}
+.btn{border:0;background:var(--gr);color:#fff;border-radius:10px;min-height:44px;padding:0 16px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+:root .btn{color:light-dark(#fff,#0F1512)}
+.btn.gh{background:var(--sf);color:var(--ink);border:1px solid var(--ln)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px}
+.btn.dg{background:var(--warn)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--gr) 55%,transparent);outline-offset:2px}
+.bd{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:8px;white-space:nowrap;background:var(--soft);color:var(--ink)}
+.bd.g{background:var(--grt);color:var(--grk)}.bd.c{background:var(--clt);color:var(--cl)}.bd.b{background:var(--blt);color:var(--bl)}.bd.w{background:var(--clt);color:var(--warn)}
+.chip{border:1px solid var(--ln);background:var(--sf);border-radius:18px;height:36px;padding:0 14px;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+input[type=text],input[type=tel],select,textarea{height:44px;border:1px solid light-dark(#C9D0CB,#3A4A41);border-radius:10px;padding:0 12px;background:var(--sf);font-size:16px;font-weight:400}
+textarea{height:80px;padding:10px 12px;resize:vertical}
+.ck{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:400}
+.ck input{width:20px;height:20px;accent-color:var(--gr)}
+.meter{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.meter i{display:block;height:100%;background:var(--gr)}
+.meter i.hot{background:var(--warn)}
+.list>*+*{border-top:1px solid var(--ln)}
+.li{display:flex;gap:12px;align-items:center;padding:12px 0;flex-wrap:wrap}
+.li .grow{flex:1 1 200px}
+.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font-size:12px;color:var(--mu);font-weight:600;padding:8px 10px}td{padding:10px;border-top:1px solid var(--ln);vertical-align:middle}
+.note{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:13px}
+.hint{background:var(--blt);color:var(--bl);border-radius:12px;padding:12px 14px;font-size:13px}
+.coach{background:var(--clt);border-radius:12px;padding:12px 14px;font-size:14px}
+.kpi{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:600}
+.back{border:0;background:none;color:var(--gr);font-weight:600;cursor:pointer;padding:0;min-height:32px}
+</style>
+<style>
+.vid{position:relative;border-radius:12px;background:#1E2A24;overflow:hidden;min-height:180px}
+.vid .pt{position:absolute;left:30%;width:40%;top:8%;bottom:0;background:#A3946A;opacity:.45;clip-path:polygon(42% 0,58% 0,100% 100%,0 100%)}
+.vid .st{position:absolute;left:calc(50% - 9px);top:14%;width:18px;height:22px;border-left:2px solid #F4F1E8;border-right:2px solid #F4F1E8;opacity:.8}
+.vid .st::after{content:"";position:absolute;left:6px;top:0;bottom:0;border-left:2px solid #F4F1E8}
+.vid .pl{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:rgba(255,255,255,.2)}
+.vid .pl::after{content:"";position:absolute;left:19px;top:15px;border-left:14px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent}
+.vid .vl{position:absolute;left:10px;top:10px;font-size:12px;font-weight:600;color:#fff;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:6px}
+.vid .vb{position:absolute;left:10px;bottom:10px;font-size:12px;color:#fff;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:6px}
+.vids{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px}
+.strip button{flex:none;width:52px;height:60px;border-radius:8px;border:0;background:#2A3B32;color:#fff;font-size:12px;font-weight:600;cursor:pointer;position:relative}
+.strip button.on{outline:3px solid var(--gr);outline-offset:1px}
+.strip button.k::after{content:"";position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:4px;background:#F2A65A}
+.strip button.ok{background:#1F6B45}.strip button.fx{background:#2F6FB5}
+.tl{display:flex;flex-direction:column}
+.tl div{display:flex;gap:12px;padding-bottom:14px;position:relative}
+.tl div::before{content:"";width:18px;height:18px;border-radius:9px;flex:none;border:2px solid var(--ln);background:var(--sf);margin-top:2px}
+.tl div.d::before{background:var(--gr);border-color:var(--gr)}.tl div.n::before{background:#2F6FB5;border-color:var(--blt);border-width:4px}
+.modalw{position:fixed;inset:0;background:rgba(10,15,12,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:16px}
+@media(min-width:700px){.modalw{align-items:center}}
+.modal{background:var(--bg);border-radius:18px;padding:20px;width:min(520px,100%);max-height:90%;overflow:auto;display:flex;flex-direction:column;gap:14px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;background:#14201A;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;transition:.25s;z-index:30;max-width:calc(100% - 32px)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.persona{display:flex;flex-direction:column;gap:8px;text-align:left;border:1px solid var(--ln);background:var(--sf);border-radius:14px;padding:16px;cursor:pointer}
+.persona:hover{border-color:var(--gr)}
+.persona ol{margin:4px 0 0;padding-left:18px;color:var(--mu);font-size:13px}
+.seg{display:inline-flex;background:var(--soft);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:8px;height:34px;padding:0 12px;cursor:pointer}
+.seg button.on{background:var(--sf);font-weight:600}
+</style>
+<div id="app"><div class="demo"><b>cric360 prototype</b><span>Loading the demo…</span></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+const KEY='cric360-demo-v2';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const first=n=>String(n).split(' ')[0];
+const ini=n=>String(n).split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const now=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+const hash=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))%2147483647;return h};
+const SHOTS=['Cover drive','Pull shot','Defence','Cut','Sweep','Flick','Leave','Straight drive'],OUTS=['Dot','Single','Four','Two','Beaten','Edge'],LENS=['Full','Good length','Short','Yorker'],LINES=['Off stump','Middle','Leg','Outside off'],FEET=['Front foot','Back foot'];
+const tagsOf=(sid,i)=>{const h=hash(sid+'-'+i);return{shot:SHOTS[h%8],out:OUTS[(h>>3)%6],len:LENS[(h>>5)%4],line:LINES[(h>>7)%4],foot:FEET[(h>>9)%2],conf:60+(h%39)}};
+const mk=o=>Object.assign({views:['front'],sharedWith:[],key:[],notes:{},flags:[],rev:{},fix:{},priv:{},share:{balls:'key',views:true,tags:true,notes:true,download:false,forward:false},summary:'',rating:0,drill:null,drillDone:false,editor:null,progress:0,voice:{},contact:{}},o);
+
+function seed(){return{
+ me:null,route:'',params:{},signedIn:{},ws:{},wsChosen:{},modal:null,su:{step:'phone'},n:0,
+ orgs:{
+  o_rahul:{id:'o_rahul',name:'Rahul (own library)',kind:'personal',centric:'player',plan:'Player Free',status:'Active'},
+  o_dev:{id:'o_dev',name:'Dev (own library)',kind:'personal',centric:'player',plan:'Player Pro',status:'Active'},
+  o_priya:{id:'o_priya',name:'Priya (own library)',kind:'personal',centric:'player',plan:'Player Free',status:'Active'},
+  o_anil:{id:'o_anil',name:'Anil Kumar Spin Coaching',kind:'coach',centric:'coach',plan:'Coach',status:'Active'},
+  o_vik:{id:'o_vik',name:'Vikram Rao Coaching',kind:'coach',centric:'coach',plan:'Coach',status:'Active'},
+  o_elite:{id:'o_elite',name:'Elite Cricket Academy',kind:'academy',centric:'coach',plan:'Academy',status:'Active',manager:true},
+  o_deccan:{id:'o_deccan',name:'Deccan Cricket Academy',kind:'academy',centric:'coach',plan:'Academy trial',status:'Trial, 6 days left'},
+  o_sunrise:{id:'o_sunrise',name:'Sunrise Cricket Club',kind:'academy',centric:'player',plan:'Academy',status:'Payment failed'}
+ },
+ people:{
+  rahul:{id:'rahul',name:'Rahul Menon',age:24,personal:'o_rahul'},
+  aisha:{id:'aisha',name:'Aisha Khan',age:19,academy:'o_elite'},
+  dev:{id:'dev',name:'Dev Sharma',age:22,personal:'o_dev',academy:'o_elite'},
+  meera:{id:'meera',name:'Meera Nair',age:17,academy:'o_elite',guardian:'Sunita Nair',consent:true},
+  anil:{id:'anil',name:'Anil Kumar',coach:['o_anil']},
+  vikram:{id:'vikram',name:'Vikram Rao',coach:['o_elite','o_vik','o_deccan'],grantTag:true},
+  priya:{id:'priya',name:'Priya Nair',personal:'o_priya',editor:'cric360 pool'},
+  farah:{id:'farah',name:'Farah Sheikh',editor:'cric360 pool'},
+  ravi:{id:'ravi',name:'Ravi Menon',owner:['o_elite']},
+  admin:{id:'admin',name:'Super admin',admin:true},
+  karan:{id:'karan',name:'Karan Mehta',age:16,academy:'o_elite',consent:false},
+  rohan:{id:'rohan',name:'Rohan Iyer',age:15,academy:'o_elite',consent:true},
+  sahil:{id:'sahil',name:'Sahil Verma',age:16,academy:'o_elite',consent:true},
+  arjun:{id:'arjun',name:'Arjun Reddy',age:20},
+  nikhil:{id:'nikhil',name:'Nikhil Rao',age:23},
+  dhead:{id:'dhead',name:'Deccan head coach'}
+ },
+ links:[
+  {coach:'vikram',player:'aisha',org:'o_elite',status:'active'},{coach:'vikram',player:'dev',org:'o_elite',status:'active'},{coach:'vikram',player:'meera',org:'o_elite',status:'active'},
+  {coach:'vikram',player:'rohan',org:'o_elite',status:'active'},{coach:'vikram',player:'sahil',org:'o_elite',status:'active'},{coach:'vikram',player:'karan',org:'o_elite',status:'consent'},
+  {coach:'anil',player:'dev',org:'o_anil',status:'active'},{coach:'anil',player:'rahul',org:'o_anil',status:'invited'},
+  {coach:'vikram',player:'arjun',org:'o_deccan',status:'active'},{coach:'vikram',player:'nikhil',org:'o_vik',status:'active'}
+ ],
+ sessions:[
+  mk({id:'s1',title:'Own nets · pull shot',type:'Nets',date:'Tue 2 Dec',owner:'dev',org:'o_dev',player:'dev',balls:18,stage:'mine',sharedWith:['vikram']}),
+  mk({id:'s2',title:'Academy nets · short ball',type:'Nets',date:'Thu 4 Dec',owner:'vikram',org:'o_elite',player:'dev',balls:22,views:['front','side'],stage:'shared',sharedWith:['dev'],editor:'priya',progress:22,key:[2,6,8,11,14,19],notes:{2:'Head falling over. Stay tall and roll the wrists.',8:'Better. Weight is back on the short one.'},voice:{2:true},summary:'Pulls well when early. Late on the quicker short balls.',rating:3,drill:{text:'30 short balls with a tennis ball, twice',due:'Fri 12 Dec'}}),
+  mk({id:'s3',title:'Private session · spin',type:'Nets',date:'Mon 1 Dec',owner:'anil',org:'o_anil',player:'dev',balls:14,stage:'shared',sharedWith:['dev'],editor:'farah',progress:14,key:[1,4,9],notes:{4:'Good use of the crease against the turn.'},summary:'Footwork to spin is improving.',rating:4,share:{balls:'all',views:true,tags:true,notes:true,download:true,forward:false}}),
+  mk({id:'s4',title:'Bowling nets · yorker length',type:'Nets',date:'Today',owner:'vikram',org:'o_elite',player:'aisha',balls:20,views:['front','side'],stage:'editing',editor:'priya',progress:13}),
+  mk({id:'s5',title:'Nets · back-foot punch',type:'Nets',date:'Thu 4 Dec',owner:'vikram',org:'o_elite',player:'meera',balls:16,stage:'shared',sharedWith:['meera'],editor:'priya',progress:16,key:[3,5,10],notes:{5:'Lovely balance on this one.'},summary:'Back-foot game is solid.',rating:4,drill:{text:'Shadow the back-foot punch, 50 reps',due:'Sat 13 Dec'}}),
+  mk({id:'s6',title:'Spin nets · sweep',type:'Nets',date:'Sun 30 Nov',owner:'anil',org:'o_anil',player:'dev',balls:18,stage:'ready',editor:'farah',progress:18}),
+  mk({id:'s7',title:'Nets · front-foot drives',type:'Nets',date:'Tue 2 Dec',owner:'rahul',org:'o_rahul',player:'rahul',balls:24,stage:'mine'}),
+  mk({id:'s8',title:'Weekend nets',type:'Nets',date:'Sat 6 Dec',owner:'vikram',org:'o_deccan',player:'arjun',balls:20,views:['front','side'],stage:'waiting'}),
+  mk({id:'s9',title:'Club match',type:'Match',date:'Sun 23 Nov',owner:'priya',org:'o_priya',player:'priya',balls:31,stage:'mine'}),
+  mk({id:'s10',title:'Bowling nets · length',type:'Nets',date:'Wed 3 Dec',owner:'vikram',org:'o_elite',player:'aisha',balls:18,stage:'shared',sharedWith:['aisha'],editor:'farah',progress:18,key:[1,4,7,12],notes:{4:'Front knee braced well here.'},summary:'Consistent length; work on the yorker.',rating:3,drill:{text:'30 balls at the shoe target',due:'Fri 12 Dec'}}),
+  mk({id:'s11',title:'Throwdowns · short ball',type:'Throwdowns',date:'Sat 29 Nov',owner:'dev',org:'o_dev',player:'dev',balls:14,stage:'mine'}),
+  mk({id:'s12',title:'Private nets · cover drive',type:'Nets',date:'Fri 5 Dec',owner:'vikram',org:'o_vik',player:'nikhil',balls:16,stage:'ready',editor:'farah',progress:16})
+ ],
+ rules:[{id:'r1',by:'coach',who:'vikram',editor:'priya'}],
+ usage:{o_rahul:{st:1.6,stMax:2,ai:0,aiMax:0},o_dev:{st:21.4,stMax:25,ai:286,aiMax:300},o_priya:{st:0.8,stMax:2,ai:0,aiMax:0},o_anil:{st:38,stMax:100,ai:640,aiMax:1500},o_vik:{st:12,stMax:100,ai:120,aiMax:1500},o_elite:{st:412,stMax:500,ai:1240,aiMax:5000},o_deccan:{st:60,stMax:500,ai:300,aiMax:5000}},
+ requests:[],invoices:[],
+ grants:[{id:'g1',who:'vikram',what:'Tag and analyse',scope:'Own players',limit:'',on:'12 Nov',active:true},{id:'g2',who:'anil',what:'Run AI auto-tag',scope:'Own players',limit:'300 balls a month',on:'20 Nov',active:true}],
+ fees:[{id:'f1',who:'meera',amt:2500,due:'10 Dec',status:'due'},{id:'f2',who:'aisha',amt:2500,due:'10 Dec',status:'paid'},{id:'f3',who:'dev',amt:2500,due:'10 Dec',status:'paid'},{id:'f4',who:'rohan',amt:2500,due:'10 Dec',status:'due'},{id:'f5',who:'sahil',amt:2500,due:'30 Nov',status:'overdue'}],
+ att:{aisha:'P',dev:'P',meera:'P',rohan:'P',sahil:'A'},
+ coverage:[{id:'c1',org:'o_deccan',by:'vikram',what:'Match vs Elite CA',date:'Sun 14 Dec',status:'Booked'}],
+ acad:{share:false,download:false,otp:true},
+ notes:{vikram:[{t:'9:10',text:'Dev shared "Own nets · pull shot" with you',read:false}],dev:[{t:'Yesterday',text:'Coach Vikram shared "Academy nets · short ball"',read:false}]},
+ log:[{t:'Yesterday',who:'Super admin',text:'Assigned editor Priya Nair to all sessions from Coach Vikram'}]
+}}
+
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+if(!S||!S.people)S=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let tt;
+const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2800)};
+const P=id=>S.people[id]||{name:'Unknown'};
+const O=id=>S.orgs[id]||{name:'Unknown'};
+const sess=id=>S.sessions.find(s=>s.id===id);
+const me=()=>P(S.me);
+const ws=p=>{const w=S.ws[p.id];return p.coach&&p.coach.includes(w)?w:(p.coach||[])[0]};
+const log=t=>S.log.unshift({t:now(),who:me().name||'Someone',text:t});
+const notify=(pid,text)=>{(S.notes[pid]??=[]).unshift({t:now(),text,read:false})};
+const coachesOf=pid=>S.links.filter(l=>l.player===pid&&l.status==='active');
+const isPlayer=p=>!!(p.personal||p.academy||S.links.some(l=>l.player===p.id));
+const canProcess=pid=>{const p=P(pid);return !(p.age<18&&!p.consent)};
+const jobNo=s=>4800+hash(s.id)%180;
+const STG={waiting:['Waiting for editor','w'],editing:['Editing','b'],ready:['Ready to assess','g'],assessed:['Assessed, not shared','c'],shared:['Shared','g'],mine:['Mine','']};
+const stg=s=>{const[a,b]=STG[s.stage]||[s.stage,''];return `<span class="bd ${b}">${esc(a)}</span>`};
+const meter=(a,b,unit)=>{const pc=b?Math.min(100,Math.round(a/b*100)):100;return `<div class="stack" style="gap:6px"><div class="row between sm"><span>${esc(unit)}</span><b>${esc(a)} of ${esc(b)}</b></div><div class="meter"><i class="${pc>=80?'hot':''}" style="width:${pc}%"></i></div></div>`};
+const vid=(label,b,h=220)=>`<div class="vid" style="height:${h}px"><div class="pt"></div><div class="st"></div><div class="pl"></div><span class="vl">${esc(label)}</span>${b!=null?`<span class="vb">Ball ${b+1}</span>`:''}</div>`;
+const viewsHtml=(s,b)=>{const v=S.params.view&&(S.params.view==='both'?s.views.length>1:s.views.includes(S.params.view))?S.params.view:(s.views.length>1?'both':s.views[0]);const seg=s.views.length>1?`<div class="seg" role="radiogroup" aria-label="Camera view">${['front','side','both'].map(x=>`<button role="radio" aria-checked="${x===v}" class="${x===v?'on':''}" data-act="view" data-v="${x}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div>`:`<span class="bd">${s.views[0]==='front'?'Front':'Side'} view only</span>`;const vs=v==='both'?['front','side']:[v];return `<div class="row between">${seg}<span class="xs mu">${s.views.length>1?'Synced at ball release':''}</span></div><div class="vids">${vs.map(x=>vid((x==='front'?'Front':'Side')+' view',b,vs.length>1?200:240)).join('')}</div>`};
+</script>
+<script>
+{
+const J={
+ rahul:['Accept Coach Anil’s invite under Invites','Upload a session to your library','Open a session, add a private note, share it with Anil','Buy AI balls in My plan'],
+ aisha:['Open a coach session and mark the drill done','Start your own free library (option 2 becomes 3)','Check fees and attendance on Academy home'],
+ dev:['My insights: strengths and what to work on, then watch the ball','Filter the library by coach','Compare balls from different coaches','Open your own session and share it','Buy 100 AI balls in My plan'],
+ meera:['My insights from Coach Vikram’s sessions','Academy home: pay the December fee by UPI','Open Coach Vikram’s session, mark the drill done','Under 18, but pays directly: no parent approval'],
+ anil:['Players → Insights for Dev (only what you can see)','Upload a session for Dev','Switch to Super admin and assign an editor','Switch to Priya to close the job, then assess and share','Invite a player'],
+ vikram:['Pick a workspace, then switch it from the header','Mark attendance at Elite','Upload, assess and share','Request more storage from the academy','Leave Deccan Cricket Academy'],
+ priya:['Open job in Work queue: front and side synced','Accept AI tags and close the job','Check your own library in My library'],
+ ravi:['Dashboard: attendance and fees','Approve a coach’s purchase request','Mark a fee paid or send reminders','Book video coverage'],
+ admin:['Assign an editor to an unassigned video','Make someone an editor in People','Create an organisation','Mark video coverage filmed'],
+ new:['Sign up as a player, coach or academy','Try a date of birth under 18 to see guardian consent']
+};
+const PERS=[['rahul','Solo player','Option 1: own library, a coach invite waiting'],['aisha','Player with an academy coach','Option 2: sees only what the coach shares'],['dev','Player with own library and two coaches','Option 3: Mine, From Coach Vikram, From Coach Anil'],['meera','Academy player, 17','Guardian has consented; pays fees directly'],['anil','Solo coach','Private coaching with his own Coach plan'],['vikram','Academy coach in three places','Elite, his private coaching and Deccan'],['priya','Editor who also plays','Anonymous jobs plus her own library'],['ravi','Academy owner','Elite Cricket Academy, with Academy Manager'],['admin','Super admin','Organisations, editors, grants, coverage'],['new','New user','Self sign-up as player, coach or academy']];
+window.C360={J,PERS};
+}
+</script>
+<script>
+{
+const {J,PERS}=window.C360;
+const VIEWS={},ACT={},MODALS={};
+
+function demoBar(){return `<div class="demo"><b>cric360</b><span>Clickable prototype · sample data, no backend</span><span class="sp"></span><label for="persona" class="xs">Demo as</label><select id="persona" data-chg="persona"><option value="">Choose a person…</option>${PERS.map(([id,r])=>`<option value="${id}" ${S.me===id?'selected':''}>${id==='new'?'New user':esc(P(id).name)} · ${esc(r)}</option>`).join('')}</select>${S.me?`<button class="db" data-act="journey">Journey steps</button>`:''}<button class="db" data-act="reset">Reset demo</button></div>`}
+
+function tabsFor(p){const t=[];
+ if(p.admin)t.push(['g','Super admin'],['aorgs','Organisations'],['apeople','People'],['aeditors','Editors'],['agrants','Grants'],['acover','Video coverage'],['alog','Audit log']);
+ if(p.owner)t.push(['g','Academy'],['odash','Dashboard'],['opeople','People'],['ofees','Fees'],['oreq','Requests'],['oplan','Plan and rules']);
+ if(p.coach){const w=O(ws(p));t.push(['g','Coaching · '+w.name],['chome','Home'],['cplayers','Players'],['csess','Sessions']);if(w.kind==='academy')t.push(['att','Attendance']);t.push(['cplan','Plan'])}
+ if(p.editor)t.push(['g','Editing'],['queue','Work queue']);
+ if(isPlayer(p)){t.push(['g','Playing']);if(p.academy)t.push(['ahome','Academy home']);t.push(['lib','My library'],['ins','My insights'],['cmp','Compare'],['plan','My plan']);const n=S.links.filter(l=>l.player===p.id&&l.status==='invited').length;if(n)t.push(['inv','Invites ('+n+')'])}
+ return t}
+const HIDDEN=['sess','up','csess1','cup','job','leave','private','cins'];
+
+function render(){
+ const app=$('#app');let h=demoBar();
+ if(!S.me){h+=`<main>${VIEWS.pick()}</main>`}
+ else if(S.me==='new'){h+=`<main class="solo">${VIEWS.signup()}</main>`}
+ else{const p=me();
+  if(!S.signedIn[S.me])h+=`<main class="solo">${VIEWS.signin(p)}</main>`;
+  else if(p.coach&&p.coach.length>1&&!S.wsChosen[p.id])h+=`<main class="solo">${VIEWS.picker(p)}</main>`;
+  else{const tabs=tabsFor(p);const rs=tabs.filter(t=>t[0]!=='g').map(t=>t[0]);if(!rs.includes(S.route)&&!HIDDEN.includes(S.route))S.route=rs[0];
+   const unread=(S.notes[p.id]||[]).filter(n=>!n.read).length;
+   h+=`<header class="top"><span class="brand"><i aria-hidden="true"></i>cric360</span>${p.coach&&p.coach.length>1?`<button class="wsb" data-act="switchws" aria-label="Switch workspace">${esc(O(ws(p)).name)} ▾</button>`:''}<div class="who"><button class="bell" data-act="bell" aria-label="Notifications"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>${unread?`<em>${unread}</em>`:''}</button><span class="av" aria-hidden="true">${esc(ini(p.name))}</span><span class="sm"><b>${esc(p.name)}</b></span></div></header>`;
+   h+=`<div class="shell"><nav aria-label="Sections">${tabs.map(([r,l])=>r==='g'?`<div class="g">${esc(l)}</div>`:`<button class="${S.route===r||(HIDDEN.includes(S.route)&&false)?'on':''}" data-act="go" data-r="${r}">${esc(l)}</button>`).join('')}</nav><main>${(VIEWS[S.route]||VIEWS.missing)(p)}</main></div>`}}
+ if(S.modal&&MODALS[S.modal.kind])h+=`<div class="modalw" data-act="closebg"><div class="modal" role="dialog" aria-modal="true">${MODALS[S.modal.kind](S.modal)}</div></div>`;
+ app.innerHTML=h;save()}
+window.C360.render=render;window.C360.VIEWS=VIEWS;window.C360.ACT=ACT;window.C360.MODALS=MODALS;
+
+VIEWS.missing=()=>`<p>Nothing here.</p>`;
+VIEWS.pick=()=>`<div class="stack" style="gap:20px"><div class="stack" style="gap:6px"><h1>Pick someone to be</h1><p class="mu" style="margin:0;max-width:62ch">Every person below shares one demo world. What a coach uploads shows up for the super admin, then in an editor’s queue, then back with the coach, and finally in the player’s library. Switch people at any time from the bar at the top.</p></div><div class="grid">${PERS.map(([id,r,d])=>`<button class="persona" data-act="become" data-id="${id}"><span class="row"><span class="av" aria-hidden="true">${id==='new'?'+':esc(ini(P(id).name))}</span><span><b>${id==='new'?'New user':esc(P(id).name)}</b><br><span class="sm mu">${esc(r)}</span></span></span><span class="sm">${esc(d)}</span><ol>${J[id].slice(0,3).map(s=>`<li>${esc(s)}</li>`).join('')}</ol></button>`).join('')}</div><p class="xs mu">Names, numbers and amounts are sample data. Progress is kept in this browser until you press Reset demo.</p></div>`;
+
+VIEWS.signin=p=>`<div class="stack" style="gap:18px;padding-top:24px"><h1>Sign in, ${esc(first(p.name))}</h1><div class="seg" role="radiogroup" aria-label="Sign-in method"><button class="${S.params.pin?'':'on'}" data-act="pin" data-v="">Phone code</button><button class="${S.params.pin?'on':''}" data-act="pin" data-v="1">PIN on this phone</button></div>${S.params.pin?`<div class="card stack"><span class="sm mu">+91 98450 •••45 · this phone only</span><div class="row" aria-label="PIN entered">${'●●●●'.split('').map(()=>`<span style="width:16px;height:16px;border-radius:8px;background:var(--gr);display:inline-block"></span>`).join('')}</div><span class="xs mu">After 5 wrong PINs this phone asks for a code. Sensitive actions always ask for a fresh code.</span></div>`:`<div class="card stack"><label class="f" for="ph">Mobile number<input id="ph" type="tel" value="+91 98450 12345"></label><label class="f" for="otp">6-digit code (sent by SMS)<input id="otp" type="text" value="481 256" inputmode="numeric"></label><span class="xs mu">Expires in 5 minutes · 3 tries</span></div>`}<button class="btn" data-act="signin">Sign in</button><span class="xs mu">Your role comes from your organisations, coaches and grants, not from a shared PIN.</span></div>`;
+
+VIEWS.picker=p=>`<div class="stack" style="gap:16px;padding-top:24px"><h1>Where are you coaching today?</h1><p class="mu" style="margin:0">Each place keeps its own players, videos and plan.</p>${p.coach.map(w=>{const o=O(w);const ready=S.sessions.filter(s=>s.owner===p.id&&s.org===w&&s.stage==='ready').length;const wait=S.sessions.filter(s=>s.owner===p.id&&s.org===w&&(s.stage==='waiting'||s.stage==='editing')).length;return `<button class="persona" data-act="pickws" data-w="${w}"><span class="row between"><b>${esc(o.kind==='coach'?'My private coaching':o.name)}</b><span class="bd">${esc(o.plan)}</span></span><span class="sm mu">${esc(o.name)}</span><span class="sm">${ready?`<b style="color:var(--gr)">${ready} ready to assess</b>`:''}${ready&&wait?' · ':''}${wait?`${wait} with the editor`:''}${!ready&&!wait?'Nothing waiting':''}${o.kind==='academy'?' · attendance today':''}</span></button>`}).join('')}<div class="note">Players and videos never cross between these. Notifications from all of them still reach you.</div></div>`;
+}
+</script>
+<script>
+{
+const {VIEWS,ACT,MODALS}=window.C360;
+/* player */
+const visible=pid=>S.sessions.filter(s=>s.owner===pid||s.sharedWith.includes(pid));
+const label=(s,pid)=>s.owner===pid?'<span class="bd">Mine</span>':`<span class="bd ${S.links.some(l=>l.coach===s.owner&&l.org==='o_anil')?'b':'c'}">From Coach ${esc(first(P(s.owner).name))}</span>`;
+const ballsFor=(s,pid)=>{const all=[...Array(s.balls).keys()];if(s.owner===pid)return all;return s.share.balls==='key'&&s.key.length?s.key:all};
+window.C360.visible=visible;window.C360.ballsFor=ballsFor;
+
+VIEWS.lib=p=>{const f=S.params.f||'all';const list=visible(p.id).filter(s=>f==='all'||(f==='mine'?s.owner===p.id:s.owner===f));const coaches=[...new Set(visible(p.id).filter(s=>s.owner!==p.id).map(s=>s.owner))];const blocked=!canProcess(p.id);
+ return `<div class="stack" style="gap:16px"><div class="row between"><h1>My library</h1>${p.personal?`<button class="btn" data-act="go" data-r="up" ${blocked?'disabled':''}>+ Upload a session</button>`:''}</div>
+ ${blocked?`<div class="hint">Waiting for your guardian’s consent. Nothing of yours is uploaded or processed until then. <button class="btn sm gh" data-act="consent">Demo: guardian approves</button></div>`:''}
+ <div class="row" role="group" aria-label="Filter">${[['all','All'],['mine','Mine'],...coaches.map(c=>[c,'Coach '+first(P(c).name)])].map(([k,l])=>`<button class="chip ${f===k?'on':''}" data-act="filt" data-f="${k}">${esc(l)} · ${visible(p.id).filter(s=>k==='all'||(k==='mine'?s.owner===p.id:s.owner===k)).length}</button>`).join('')}</div>
+ ${list.length?`<div class="grid">${list.map(s=>`<button class="persona" data-act="open" data-id="${s.id}"><span class="row between">${label(s,p.id)}<span class="xs mu">${esc(s.date)}</span></span>${vid(s.views.length>1?'Front + side':'Front view',null,110)}<b>${esc(s.title)}</b><span class="sm mu">${s.owner===p.id?`${s.balls} balls · ${s.aiPaused?'auto-tag paused':'AI tags'}${s.sharedWith.length?' · shared with '+s.sharedWith.map(x=>first(P(x).name)).join(', '):' · private'}`:`${ballsFor(s,p.id).length} ball${ballsFor(s,p.id).length===1?'':'s'} shared${s.drill?` · drill ${s.drillDone?'done':'due '+esc(s.drill.due)}`:''}`}</span></button>`).join('')}</div>`:`<div class="card">No sessions here yet.</div>`}
+ ${!p.personal?`<div class="card row between"><span class="sm">You only see what your coaches share. Want to record your own practice too?</span><button class="btn gh sm" data-act="ownlib">Start my own library, free</button></div>`:''}</div>`};
+
+VIEWS.sess=p=>{const s=sess(S.params.id);if(!s)return VIEWS.missing();const own=s.owner===p.id;const bs=ballsFor(s,p.id);const b=bs.includes(S.params.b)?S.params.b:bs[0];const t=tagsOf(s.id,b);const showTags=own||s.share.tags;const note=s.notes[b];
+ return `<div class="stack" style="gap:16px"><button class="back" data-act="go" data-r="lib">‹ My library</button><div class="stack" style="gap:6px">${label(s,p.id)}<h1>${esc(s.title)}</h1><span class="sm mu">${esc(s.date)} · ${own?s.balls+' balls':bs.length+' '+(s.share.balls==='key'?'key ball':'ball')+(bs.length===1?'':'s')+' shared'}${!own&&s.rating?` · rating ${s.rating} of 5`:''}</span></div>
+ <div class="g2"><div class="stack">${viewsHtml(s,b)}<div class="strip" role="group" aria-label="Balls">${bs.map(i=>`<button class="${i===b?'on':''} ${s.key.includes(i)&&!own?'k':''}" data-act="ball" data-b="${i}" aria-label="Ball ${i+1}">${i+1}</button>`).join('')}</div></div>
+ <div class="stack">${showTags?`<div class="card stack" style="gap:8px"><div class="row between"><b>Ball ${b+1}</b><span class="xs mu">${own?(s.aiPaused?'Auto-tag paused':'AI tags'):'Tags by Coach '+esc(first(P(s.owner).name))}</span></div>${s.aiPaused&&own?`<span class="sm">You’re out of AI balls this month.</span><button class="btn sm" data-act="buy" data-item="ai">Buy 100 AI balls</button>`:`<div class="row">${[t.shot,t.len,t.line,t.foot,t.out].map(x=>`<span class="bd">${esc(x)}</span>`).join('')}</div>`}</div>`:''}
+ ${!own&&(note||s.voice[b])?`<div class="coach stack" style="gap:4px"><b class="sm">Coach ${esc(first(P(s.owner).name))}${s.voice[b]?' · voice note 0:18':''}</b><span>${esc(note||'Listen to the voice note.')}</span></div>`:''}
+ ${!own&&s.summary?`<div class="card stack" style="gap:6px"><b class="sm">Session summary</b><span class="sm">${esc(s.summary)}</span></div>`:''}
+ ${!own&&s.drill&&s.player===p.id?`<div class="card row between"><span class="stack" style="gap:2px"><b class="sm">Drill: ${esc(s.drill.text)}</b><span class="xs mu">Due ${esc(s.drill.due)}</span></span>${s.drillDone?'<span class="bd g">Done</span>':`<button class="btn sm" data-act="drill">Mark done</button>`}</div>`:''}
+ <label class="f" for="pnote">My private note (only you see it)<textarea id="pnote">${esc((s.priv[p.id]||{})[b]||'')}</textarea></label><button class="btn gh sm" data-act="savenote">Save note</button>
+ <div class="row"><button class="btn gh" data-act="tocmp">Compare</button>${own?`<button class="btn" data-act="share">Share</button><button class="btn gh" data-act="dl">Download</button><button class="btn gh" data-act="del">Delete</button>`:`<button class="btn gh" data-act="dl" ${s.share.download?'':'disabled'}>${s.share.download?'Download':'Download off'}</button>${s.share.forward?`<button class="btn gh" data-act="fwd">Forward</button>`:''}`}</div>
+ <span class="xs mu">${own?(s.sharedWith.length?'Shared with '+s.sharedWith.map(x=>'Coach '+first(P(x).name)).join(', ')+'. Your other coaches can’t see it.':'Private: no coach can see it.'):'Coach '+esc(first(P(s.owner).name))+' owns this session and its tags.'+(s.share.forward?'':' Forwarding is off.')}</span></div></div></div>`};
+
+VIEWS.cmp=p=>{const vs=visible(p.id);const opts=[];vs.forEach(s=>ballsFor(s,p.id).forEach(b=>opts.push([s.id+':'+b,(s.owner===p.id?'Mine':'Coach '+first(P(s.owner).name))+' · '+s.title+' · ball '+(b+1)])));const a=S.params.ca||opts[0]?.[0],b=S.params.cb||opts[Math.min(1,opts.length-1)]?.[0];
+ const side=(k,val,id)=>{if(!val)return '';const[sid,bi]=val.split(':');const s=sess(sid);const t=tagsOf(sid,+bi);return `<div class="stack"><label class="f" for="${id}">Ball ${k}<select id="${id}" data-chg="${id}">${opts.map(([v,l])=>`<option value="${v}" ${v===val?'selected':''}>${esc(l)}</option>`).join('')}</select></label>${vid(s.views.includes('side')?'Front view (side available)':'Front view',+bi,220)}<div class="row">${[t.shot,t.len,t.out].map(x=>`<span class="bd">${esc(x)}</span>`).join('')}</div></div>`};
+ return `<div class="stack" style="gap:16px"><h1>Compare side by side</h1><p class="sm mu" style="margin:0">Pick any two balls you can see, from any coach or your own sessions. Both play from their contact frame.</p>${opts.length<2?'<div class="card">You need at least two balls to compare.</div>':`<div class="vids">${side('A',a,'ca')}${side('B',b,'cb')}</div><span class="xs mu">Synced on the contact frame. A comparison is private to you unless you share both sessions.</span>`}</div>`};
+
+VIEWS.up=p=>{const u=S.usage[p.personal]||{};return `<div class="stack" style="gap:16px"><button class="back" data-act="go" data-r="lib">‹ My library</button><h1>Upload a session</h1><div class="card stack"><label class="f" for="utype">Type<select id="utype"><option>Nets</option><option>Throwdowns</option><option>Match</option></select></label><span class="f">Camera views</span><label class="ck"><input type="checkbox" id="uf" checked>Front view</label><label class="ck"><input type="checkbox" id="us">Side view</label><span class="xs mu">Both views are synced automatically. Each one counts towards storage.</span></div>${meter(u.st,u.stMax,'Storage (GB)')}${u.st>=u.stMax?`<div class="hint">Storage is full, so new uploads are paused. <button class="btn sm" data-act="buy" data-item="st">Add 25 GB</button></div>`:`<button class="btn" data-act="upself">Upload</button>`}<span class="xs mu">You own this session. No coach sees it until you share it.</span></div>`};
+
+VIEWS.plan=p=>{if(!p.personal)return `<div class="stack" style="gap:16px"><h1>My plan</h1><div class="card stack"><b>No plan of your own</b><span class="sm">Sessions from your coaches are paid for by them or their academy. Start your own library to get Player Free.</span><button class="btn gh sm" data-act="ownlib">Start my own library, free</button></div></div>`;const o=O(p.personal),u=S.usage[p.personal];const mine=visible(p.id);const payer=m=>m.owner===p.id?'Your plan':O(m.org).kind==='academy'?O(m.org).name:'Coach '+first(P(m.owner).name);const groups={};mine.forEach(m=>{const k=payer(m);groups[k]=(groups[k]||0)+1});
+ return `<div class="stack" style="gap:16px"><h1>My plan</h1><div class="g2"><div class="card stack" style="background:#14201A;color:#fff;border:0"><span class="xs" style="color:#B9C4BD">CURRENT PLAN</span><span class="kpi">${esc(o.plan)}</span><span class="sm" style="color:#D5DDD8">${o.plan==='Player Free'?'Free':'Sample price ₹299 a month'} · renews 1 Jan</span></div><div class="card stack">${meter(+u.st.toFixed(1),u.stMax,'Storage (GB)')}${meter(u.ai,u.aiMax,'AI-tagged balls this month')}</div></div>
+ <div class="row"><button class="btn gh" data-act="buy" data-item="ai" ${o.plan==='Player Free'?'disabled':''}>Buy 100 AI balls</button><button class="btn gh" data-act="buy" data-item="st">Add 25 GB storage</button>${o.plan==='Player Free'?`<button class="btn" data-act="buy" data-item="pro">Upgrade to Player Pro</button>`:''}</div>
+ <div class="card stack"><b>Who pays for what in your library</b>${Object.entries(groups).map(([k,n])=>`<div class="row between sm"><span>${n} session${n>1?'s':''}</span><b>${esc(k)}</b></div>`).join('')}<span class="xs mu">Sessions shared with you never use your plan.</span></div>
+ <div class="card stack"><b>Invoices</b>${S.invoices.filter(i=>i.who===p.id).map(i=>`<div class="row between sm"><span>${esc(i.no)} · ${esc(i.item)}</span><b>${esc(i.amt)}</b></div>`).join('')||'<span class="sm mu">No invoices yet.</span>'}</div></div>`};
+
+VIEWS.ahome=p=>{const o=O(p.academy);const sh=visible(p.id).filter(s=>s.owner!==p.id);const drills=sh.filter(s=>s.drill&&s.player===p.id&&!s.drillDone).length;const fee=S.fees.find(f=>f.who===p.id&&f.status!=='paid');const pr=[['Batting',hash(p.id)%2?'3 to 4 of 5':'3 of 5',hash(p.id)%2?80:60],['Fielding','3 of 5',60],['Fitness','2 to 3 of 5',60]];
+ return `<div class="stack" style="gap:16px"><div class="stack" style="gap:4px"><span class="sm mu">${esc(o.name)} · U-16 Evening</span><h1>Hi ${esc(first(p.name))}</h1></div>
+ <div class="card row between" style="background:#14201A;color:#fff;border:0"><span class="stack" style="gap:2px"><span class="xs" style="color:#B9C4BD">NEXT BATCH</span><b>Today 4:00 PM · Nets 2</b><span class="sm" style="color:#D5DDD8">Coach Vikram Rao</span></span><span class="bd" style="background:#2A3A31;color:#fff">Bring pads</span></div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><div class="card"><span class="xs mu">Attendance this term</span><div class="kpi">${S.att[p.id]==='A'?'86%':'94%'}</div></div><div class="card"><span class="xs mu">Drills due</span><div class="kpi">${drills}</div></div><div class="card"><span class="xs mu">Sessions from coaches</span><div class="kpi">${sh.length}</div></div></div>
+ <div class="g2"><div class="card stack"><b>Term progress · rated by Coach Vikram</b>${pr.map(([k,v,w])=>`<div class="stack" style="gap:4px"><div class="row between sm"><span>${k}</span><b>${v}</b></div><div class="meter"><i style="width:${w}%"></i></div></div>`).join('')}<button class="back sm" data-act="go" data-r="ins">See my insights from these sessions</button></div>
+ <div class="card stack"><b>Academy fees</b>${fee?`<div class="row between"><span class="stack" style="gap:2px"><span>December fee · ₹${fee.amt.toLocaleString('en-IN')}</span><span class="xs mu">Due ${esc(fee.due)} · paid to ${esc(o.name)}, not cric360</span></span><button class="btn sm" data-act="payfee" data-id="${fee.id}">Pay by UPI</button></div>`:'<span class="sm">All fees paid. Thank you.</span>'}<span class="xs mu">${p.age<18?'Under 18 and paying yourself is fine: payments never need a parent’s approval. Your guardian can still see fees and reports.':'Receipts arrive by email.'} Sample amounts.</span></div></div></div>`};
+
+VIEWS.inv=p=>{const inv=S.links.filter(l=>l.player===p.id&&l.status==='invited');return `<div class="stack" style="gap:16px"><h1>Invites</h1>${inv.map(l=>`<div class="card stack"><div class="row"><span class="av" style="background:var(--clt);color:var(--cl)">${esc(ini(P(l.coach).name))}</span><span><b>Coach ${esc(P(l.coach).name)}</b><br><span class="sm mu">${esc(O(l.org).name)}</span></span></div><span class="sm">He can share sessions and analysis with you. Your own sessions stay yours, and your plan doesn’t change.</span><fieldset class="stack" style="border:1px solid var(--ln);border-radius:12px;padding:12px;margin:0"><legend class="sm" style="font-weight:600">Share my own recordings with him</legend><label class="ck"><input type="radio" name="sh-${l.coach}" value="none" checked>None for now</label><label class="ck"><input type="radio" name="sh-${l.coach}" value="all">Share all with Coach ${esc(first(P(l.coach).name))}</label></fieldset><div class="row"><button class="btn" data-act="accept" data-c="${l.coach}" data-o="${l.org}">Accept</button><button class="btn gh" data-act="decline" data-c="${l.coach}" data-o="${l.org}">Decline</button></div></div>`).join('')||'<div class="card">No invites.</div>'}</div>`};
+}
+</script>
+<script>
+{
+const {VIEWS}=window.C360;
+/* coach */
+const cs=(p,w)=>S.sessions.filter(s=>s.owner===p.id&&s.org===w);
+const sharedIn=(p,w)=>S.sessions.filter(s=>s.owner!==p.id&&s.sharedWith.includes(p.id)&&S.links.some(l=>l.coach===p.id&&l.org===w&&l.player===s.owner&&l.status==='active'));
+const sRow=s=>`<button class="li" style="width:100%;border:0;background:none;text-align:left;cursor:pointer" data-act="copen" data-id="${s.id}"><span class="grow"><b>${esc(P(s.player).name)} · ${esc(s.title)}</b><br><span class="xs mu">${esc(s.date)} · ${s.balls} balls · ${s.views.length>1?'front + side':'front'}</span></span>${stg(s)}</button>`;
+
+VIEWS.chome=p=>{const w=ws(p),o=O(w),u=S.usage[w]||{};const my=cs(p,w);const ready=my.filter(s=>s.stage==='ready'||s.stage==='assessed'),ed=my.filter(s=>s.stage==='waiting'||s.stage==='editing'),sh=sharedIn(p,w);
+ return `<div class="stack" style="gap:16px"><div class="row between"><div class="stack" style="gap:2px"><span class="sm mu">${esc(o.name)} · ${o.kind==='academy'?'academy pays':'your '+esc(o.plan)+' plan pays'}</span><h1>Good morning, ${esc(first(p.name))}</h1></div><button class="btn" data-act="go" data-r="cup">+ Upload or record a session</button></div>
+ <div class="g2"><div class="card stack"><b>Ready for your assessment · ${ready.length}</b><div class="list">${ready.map(sRow).join('')||'<span class="sm mu">Nothing yet.</span>'}</div></div><div class="card stack"><b>With the editor · ${ed.length}</b><div class="list">${ed.map(sRow).join('')||'<span class="sm mu">Nothing in editing.</span>'}</div></div></div>
+ <div class="card stack"><b>Shared with you by players · ${sh.length}</b><div class="list">${sh.map(s=>`<button class="li" style="width:100%;border:0;background:none;text-align:left;cursor:pointer" data-act="copen" data-id="${s.id}"><span class="grow"><b>${esc(P(s.owner).name)} · ${esc(s.title)}</b><br><span class="xs mu">Their own session · view and compare only</span></span><span class="bd c">Shared by player</span></button>`).join('')||'<span class="sm mu">None.</span>'}</div></div>
+ ${u.aiMax?`<div class="card">${meter(u.ai,u.aiMax,'AI balls this month · '+o.name)}</div>`:''}</div>`};
+
+VIEWS.cplayers=p=>{const w=ws(p);const ls=S.links.filter(l=>l.coach===p.id&&l.org===w&&l.status!=='ended');const st={active:['Active','g'],invited:['Invited','b'],consent:['Waiting for parental consent','w'],declined:['Not joined','']};
+ return `<div class="stack" style="gap:16px"><h1>My players</h1><div class="card stack"><b>Invite a player</b><div class="row" style="align-items:flex-end"><label class="f" for="iname" style="flex:1 1 160px">Name<input id="iname" type="text" placeholder="Player's name"></label><label class="f" for="iphone" style="flex:1 1 160px">Mobile<input id="iphone" type="tel" placeholder="+91"></label><label class="ck" style="height:44px"><input type="checkbox" id="iu18">Under 18</label><button class="btn" data-act="invite">Send invite</button></div><span class="xs mu">They accept with their own code. An existing account is linked, never duplicated. Invites are free for them.</span></div>
+ <div class="card"><div class="tbl"><table><thead><tr><th>Player</th><th>Status</th><th>You can see</th><th></th></tr></thead><tbody>${ls.map(l=>{const pl=P(l.player);const n=S.sessions.filter(s=>s.owner===p.id&&s.org===w&&s.player===l.player).length;const sh=S.sessions.filter(s=>s.owner===l.player&&s.sharedWith.includes(p.id)).length;return `<tr><td><b>${esc(pl.name)}</b>${pl.age<18?`<br><span class="xs mu">${pl.age}, guardian linked</span>`:''}</td><td><span class="bd ${st[l.status][1]}">${st[l.status][0]}</span></td><td class="sm">${l.status==='active'?`Your ${n} session${n===1?'':'s'}${sh?` + ${sh} they shared`:''}`:'Nothing yet'}</td><td>${l.status==='active'?`<button class="btn sm gh" data-act="cins" data-pl="${l.player}">Insights</button>`:''}${l.status==='invited'?`<button class="btn sm gh" data-act="demoaccept" data-pl="${l.player}">Demo: they accept</button>`:l.status==='consent'?`<button class="btn sm gh" data-act="democonsent" data-pl="${l.player}">Demo: guardian approves</button>`:''}</td></tr>`}).join('')}</tbody></table></div></div></div>`};
+
+VIEWS.csess=p=>{const w=ws(p);const my=cs(p,w);return `<div class="stack" style="gap:16px"><div class="row between"><h1>Sessions</h1><button class="btn" data-act="go" data-r="cup">+ Upload</button></div><div class="card"><div class="list">${my.map(sRow).join('')||'<span class="sm mu">No sessions in this workspace.</span>'}</div></div></div>`};
+
+VIEWS.cup=p=>{const w=ws(p);const pls=S.links.filter(l=>l.coach===p.id&&l.status==='active');const canSelf=!!p.grantTag;return `<div class="stack" style="gap:16px"><button class="back" data-act="go" data-r="chome">‹ Home</button><h1>New session</h1><div class="card stack">
+ <label class="f" for="cpl">Player<select id="cpl">${pls.map(l=>`<option value="${l.player}|${l.org}" ${l.org===w?'':''}>${esc(P(l.player).name)} · ${esc(O(l.org).kind==='coach'?'private coaching':O(l.org).name)}</option>`).join('')}</select></label>
+ <label class="f" for="ctype">Type<select id="ctype"><option>Nets</option><option>Throwdowns</option><option>Match</option></select></label>
+ <span class="xs mu">The session belongs to the place you coach this player, and that place pays: an academy pays for academy sessions, your Coach plan pays for private ones.</span>
+ <span class="f">Camera views</span><label class="ck"><input type="checkbox" id="cf" checked>Front view</label><label class="ck"><input type="checkbox" id="cside" checked>Side view</label>
+ <fieldset class="stack" style="border:1px solid var(--ln);border-radius:12px;padding:12px;margin:0"><legend class="sm" style="font-weight:600">Who edits it?</legend><label class="ck"><input type="radio" name="ed" value="cric" checked>cric360 editor · AI first, ready in 24 h</label><label class="ck"><input type="radio" name="ed" value="self" ${canSelf?'':'disabled'}>I'll edit it myself ${canSelf?'(your "Tag own players" grant)':'(needs a tagging grant)'}</label></fieldset></div>
+ <button class="btn" data-act="cupload">Send for editing</button><span class="xs mu">You own it. The player sees nothing until you share.</span></div>`};
+
+VIEWS.csess1=p=>{const s=sess(S.params.id);if(!s)return VIEWS.missing();if(s.owner!==p.id)return VIEWS.coachview(p,s);const back=`<button class="back" data-act="go" data-r="chome">‹ Home</button>`;const head=`<div class="stack" style="gap:4px">${stg(s)}<h1>${esc(P(s.player).name)} · ${esc(s.title)}</h1><span class="sm mu">${esc(s.date)} · ${s.balls} balls · ${s.views.length>1?'front + side':'front view'} · ${esc(O(s.org).name)}</span></div>`;
+ if(s.stage==='waiting'||s.stage==='editing'){const steps=[['Uploaded',1],['Split into '+s.balls+' balls',1],['AI tagged',1],[s.editor?'Editor checking tags · '+s.progress+' of '+s.balls:'Waiting for cric360 to assign an editor',2],['Your assessment',0],['Share with '+first(P(s.player).name),0]];
+  return `<div class="stack" style="gap:16px">${back}${head}<div class="g2"><div class="card"><div class="tl">${steps.map(([t,d])=>`<div class="${d===1?'d':d===2?'n':''}"><span class="sm ${d?'':'mu'}">${esc(t)}</span></div>`).join('')}</div><span class="xs mu">The editor is shown only as “cric360 editor”.</span></div><div class="stack"><div class="hint stack" style="gap:8px"><b>Try the whole path</b><span>${s.editor?'Switch to Priya (Work queue) to finish and close this job.':'Switch to the Super admin → Editors to assign an editor, then to that editor to close the job.'}</span><button class="btn sm gh" data-act="skipedit">Demo shortcut: editing done</button></div></div></div></div>`}
+ if(S.params.mode==='share'||s.stage==='assessed')return VIEWS.cshare(p,s,back,head);
+ if(s.stage==='shared'&&S.params.mode!=='assess')return `<div class="stack" style="gap:16px">${back}${head}<div class="card stack"><b>Shared with ${esc(P(s.player).name)}</b><span class="sm">${s.share.balls==='key'?s.key.length+' key balls':'All '+s.balls+' balls'} · ${s.share.views?'both views':'front view only'} · download ${s.share.download?'on':'off'} · forwarding ${s.share.forward?'on':'off'}</span>${s.drill?`<span class="sm">Drill: ${esc(s.drill.text)} · ${s.drillDone?'<b style="color:var(--gr)">done by player</b>':'due '+esc(s.drill.due)}</span>`:''}<div class="row"><button class="btn gh sm" data-act="mode" data-m="assess">Open analysis</button><button class="btn gh sm" data-act="unshare">Stop sharing</button></div></div></div>`;
+ const b=S.params.b??0;const t=tagsOf(s.id,b);const fix=s.fix[b];
+ return `<div class="stack" style="gap:16px">${back}${head}<div class="g2"><div class="stack">${viewsHtml(s,b)}<div class="strip" role="group" aria-label="Balls">${[...Array(s.balls).keys()].map(i=>`<button class="${i===b?'on':''} ${s.key.includes(i)?'k':''}" data-act="ball" data-b="${i}">${i+1}</button>`).join('')}</div><span class="xs mu">Orange dot = key ball you’ll share.</span></div>
+ <div class="stack"><div class="card stack" style="gap:8px"><div class="row between"><b>Ball ${b+1}</b><span class="xs mu">prepared by editor</span></div><div class="row">${[fix||t.shot,t.len,t.line,t.foot,t.out].map(x=>`<span class="bd">${esc(x)}</span>`).join('')}</div>${s.flags.includes(b)?'<span class="bd w">Flagged, back with the editor</span>':`<button class="back sm" data-act="flag">Flag a wrong tag</button>`}</div>
+ <div class="row"><button class="btn sm ${s.key.includes(b)?'':'gh'}" data-act="key">${s.key.includes(b)?'Key ball ✓':'Mark key ball'}</button><button class="btn sm ${s.voice[b]?'':'gh'}" data-act="voice">${s.voice[b]?'Voice note 0:18 ✓':'Record voice note'}</button><button class="btn sm ${s.contact[b]?'':'gh'}" data-act="contact">${s.contact[b]?'Contact frame set ✓':'Set contact frame'}</button></div>
+ <label class="f" for="cnote">Note on this ball<input id="cnote" type="text" value="${esc(s.notes[b]||'')}" placeholder="What should the player notice?"></label><button class="btn gh sm" data-act="cnote">Save note</button>
+ <div class="card stack"><b>Session summary and drill</b><label class="f" for="csum">Summary<textarea id="csum">${esc(s.summary)}</textarea></label><div class="row"><label class="f" for="crate" style="flex:1">Rating<select id="crate">${[1,2,3,4,5].map(r=>`<option ${s.rating===r?'selected':''}>${r}</option>`).join('')}</select></label><label class="f" for="cdue" style="flex:1">Drill due<input id="cdue" type="text" value="${esc(s.drill?.due||'Fri 12 Dec')}"></label></div><label class="f" for="cdrill">Drill<input id="cdrill" type="text" value="${esc(s.drill?.text||'')}" placeholder="e.g. 30 short balls, twice"></label></div>
+ <button class="btn" data-act="finish">Finish and choose what to share</button></div></div></div>`};
+
+VIEWS.coachview=(p,s)=>{const b=S.params.b??0;const t=tagsOf(s.id,b);return `<div class="stack" style="gap:16px"><button class="back" data-act="go" data-r="chome">‹ Home</button><div class="stack" style="gap:4px"><span class="bd c">Shared by ${esc(P(s.owner).name)}</span><h1>${esc(s.title)}</h1><span class="sm mu">The player owns this. You can view and compare, not change it.</span></div><div class="g2"><div class="stack">${viewsHtml(s,b)}<div class="strip">${[...Array(s.balls).keys()].map(i=>`<button class="${i===b?'on':''}" data-act="ball" data-b="${i}">${i+1}</button>`).join('')}</div></div><div class="card stack"><b>Ball ${b+1} · AI tags</b><div class="row">${[t.shot,t.len,t.out].map(x=>`<span class="bd">${esc(x)}</span>`).join('')}</div><span class="xs mu">Other coaches of this player can’t see this session.</span></div></div></div>`};
+
+VIEWS.cshare=(p,s,back,head)=>`<div class="stack" style="gap:16px">${back}${head}<div class="card stack"><b>Share with ${esc(P(s.player).name)}</b><fieldset class="stack" style="border:0;padding:0;margin:0"><legend class="sm" style="font-weight:600;margin-bottom:8px">Which balls</legend><label class="ck"><input type="radio" name="sb" value="key" ${s.key.length?'checked':'disabled'}>Key balls only · ${s.key.length} marked</label><label class="ck"><input type="radio" name="sb" value="all" ${s.key.length?'':'checked'}>All ${s.balls} balls</label></fieldset>
+ <span class="f">Include</span>${s.views.length>1?`<label class="ck"><input type="checkbox" id="shv" checked>Both camera views (front and side)</label>`:''}<label class="ck"><input type="checkbox" id="sht" checked>Tags</label><label class="ck"><input type="checkbox" id="shn" checked>Notes, voice notes and drawings</label>
+ <span class="f">Permissions</span><label class="ck"><input type="checkbox" id="shd">Allow download</label><label class="ck"><input type="checkbox" id="shf">Allow forwarding to other coaches</label>
+ <div class="row"><button class="btn" data-act="doshare">Share with ${esc(first(P(s.player).name))}</button><button class="btn gh" data-act="later">Save and share later</button></div><span class="xs mu">You stay the owner and can stop sharing at any time.</span></div></div>`;
+
+VIEWS.att=p=>{const w=ws(p);const pls=S.links.filter(l=>l.coach===p.id&&l.org===w&&(l.status==='active'||l.status==='consent')).map(l=>l.player);const pr=pls.filter(x=>S.att[x]!=='A').length;
+ return `<div class="stack" style="gap:16px"><div class="stack" style="gap:2px"><span class="sm mu">${esc(O(w).name)} · Today 4:00 to 6:30 PM · Nets 2 and 3</span><h1>U-16 Evening</h1></div><div class="card row between" style="background:#14201A;color:#fff;border:0"><span>Attendance</span><span class="kpi" style="font-size:22px">${pr} of ${pls.length} present</span></div>
+ <div class="card"><div class="list">${pls.map(x=>{const pl=P(x);const a=S.att[x]||'P';return `<div class="li"><span class="av" aria-hidden="true">${esc(ini(pl.name))}</span><span class="grow"><b>${esc(pl.name)}</b><br><span class="xs ${pl.age<18&&!pl.consent?'':'mu'}" style="${pl.age<18&&!pl.consent?'color:var(--warn)':''}">${pl.age<18&&!pl.consent?'Waiting for parental consent: no video':pl.age<18?'Guardian linked':'Adult'}</span></span><span class="seg"><button class="${a==='P'?'on':''}" data-act="mark" data-pl="${x}" data-v="P" aria-label="Present">Present</button><button class="${a==='A'?'on':''}" data-act="mark" data-pl="${x}" data-v="A" aria-label="Absent">Absent</button></span></div>`}).join('')}</div></div><button class="btn" data-act="saveatt">Save attendance</button><span class="xs mu">Parents of absent players get an alert. Fees aren’t shown to coaches.</span></div>`};
+
+VIEWS.cplan=p=>{const w=ws(p),o=O(w),u=S.usage[w]||{};const mine=S.requests.filter(r=>r.from===p.id);
+ return `<div class="stack" style="gap:16px"><h1>Plan · ${esc(o.name)}</h1><div class="card stack">${meter(u.st,u.stMax,'Storage (GB)')}${meter(u.ai,u.aiMax,'AI balls this month')}</div>
+ ${o.kind==='academy'?`<div class="note">The academy pays for sessions you record here. Buying anything sends a request to its owner.</div><div class="row"><button class="btn gh" data-act="reqbuy" data-item="st">Request +50 GB storage</button><button class="btn gh" data-act="reqbuy" data-item="ai">Request 500 AI balls</button></div>${mine.length?`<div class="card stack"><b>My requests</b>${mine.map(r=>`<div class="row between sm"><span>${esc(r.label)} · ${esc(O(r.org).name)}</span><span class="bd ${r.status==='Approved'?'g':r.status==='Declined'?'w':'b'}">${esc(r.status)}</span></div>`).join('')}</div>`:''}<div class="card row between"><span class="sm">Leaving this academy? Its sessions stay with it.</span><button class="btn gh sm" data-act="go" data-r="leave">Leave ${esc(o.name)}</button></div>`:`<div class="row"><button class="btn gh" data-act="buy" data-item="cai">Buy 500 AI balls</button><button class="btn gh" data-act="buy" data-item="cst">Add 50 GB storage</button><button class="btn gh" data-act="buy" data-item="cov">Book video coverage</button></div>`}
+ ${!p.coach.some(x=>O(x).kind==='coach')?`<div class="card row between"><span class="sm">Coach privately as well, with the same login?</span><button class="btn sm" data-act="startprivate">Start private coaching (14-day trial)</button></div>`:''}</div>`};
+
+VIEWS.leave=p=>{const w=ws(p),o=O(w);const n=S.sessions.filter(s=>s.owner===p.id&&s.org===w).length;const pls=S.links.filter(l=>l.coach===p.id&&l.org===w&&l.status==='active');const priv=p.coach.find(x=>O(x).kind==='coach');
+ return `<div class="stack" style="gap:16px"><button class="back" data-act="go" data-r="cplan">‹ Plan</button><h1>Leave ${esc(o.name)}</h1><div class="card stack"><b>What happens</b><span class="sm">${n} session${n===1?'':'s'} stay with the academy. Its admin hands them to another coach.</span><span class="sm">Players keep what you shared for 90 days.</span><span class="sm">Your other workspaces don’t change.</span></div>${priv&&pls.length?`<fieldset class="card stack" style="margin:0"><legend class="sm" style="font-weight:600">Invite to ${esc(O(priv).name)}?</legend>${pls.map(l=>`<label class="ck"><input type="checkbox" class="lvinv" value="${l.player}">${esc(P(l.player).name)}</label>`).join('')}<span class="xs mu">Each player decides. Their academy videos don’t move.</span></fieldset>`:''}<button class="btn dg" data-act="leave">Tell the academy and leave</button></div>`};
+}
+</script>
+<script>
+{
+const {VIEWS}=window.C360;
+/* editor */
+const myJobs=p=>S.sessions.filter(s=>s.editor===p.id);
+VIEWS.queue=p=>{const js=myJobs(p);const col=(t,f)=>{const l=js.filter(f);return `<div class="card stack" style="background:var(--soft)"><b>${t} · ${l.length}</b>${l.map(s=>`<button class="card stack" style="gap:4px;text-align:left;cursor:pointer;${s.stage==='editing'?'border:2px solid var(--gr)':''}" data-act="job" data-id="${s.id}"><b>Job ${jobNo(s)} · ${esc(s.type.toLowerCase())}</b><span class="xs mu">${s.balls} balls · ${s.views.length>1?'front + side':'front'} · ${s.stage==='waiting'?'due in 22 h':s.stage==='editing'?s.progress+' of '+s.balls+' reviewed':'closed'}</span></button>`).join('')||'<span class="sm mu">None.</span>'}</div>`};
+ return `<div class="stack" style="gap:16px"><div class="stack" style="gap:2px"><span class="sm mu">Assigned by cric360 · ${esc(p.editor)}</span><h1>Work queue</h1></div><div class="grid">${col('Waiting',s=>s.stage==='waiting')}${col('In progress',s=>s.stage==='editing')}${col('Closed',s=>['ready','assessed','shared'].includes(s.stage))}</div><span class="xs mu">Player, coach and academy names are always hidden. Video can’t be downloaded from a job.</span></div>`};
+
+VIEWS.job=p=>{const s=sess(S.params.id);if(!s)return VIEWS.missing();const b=S.params.b??0;const t=tagsOf(s.id,b);const fix=s.fix[b];const closed=['ready','assessed','shared'].includes(s.stage);
+ return `<div class="stack" style="gap:16px"><button class="back" data-act="go" data-r="queue">‹ Work queue</button><div class="row between"><div class="stack" style="gap:2px"><h1>Job ${jobNo(s)} · ${esc(s.type.toLowerCase())}</h1><span class="sm mu">${s.balls} balls · ${s.views.length>1?'front + side, synced':'front view'} · ${s.progress} of ${s.balls} reviewed</span></div><button class="btn" data-act="closejob" ${closed?'disabled':''}>${closed?'Job closed':'Close job'}</button></div>
+ <div class="g2"><div class="stack"><div class="vids">${s.views.map(v=>vid((v==='front'?'Front':'Side')+' view',b,200)).join('')}</div>${s.views.length>1?`<div class="row between note"><span>Synced at ball release · side view +0.12 s</span><button class="btn sm gh" data-act="sync">Adjust sync</button></div>`:''}<div class="strip" role="group" aria-label="Balls">${[...Array(s.balls).keys()].map(i=>`<button class="${i===b?'on':''} ${s.rev[i]?(s.fix[i]?'fx':'ok'):''}" data-act="ball" data-b="${i}">${i+1}</button>`).join('')}</div><span class="xs mu">Green: accepted · blue: corrected · dark: AI only</span></div>
+ <div class="card stack"><div class="row between"><b>Tags for ball ${b+1}</b><span class="xs mu">AI confidence ${t.conf}%</span></div>${[['Shot',fix||t.shot],['Length',t.len],['Line',t.line],['Footwork',t.foot],['Outcome',t.out]].map(([k,v])=>`<div class="row between sm" style="border-top:1px solid var(--ln);padding-top:8px"><span class="mu">${k}</span><b style="${t.conf<75&&k!=='Line'?'color:var(--warn)':''}">${esc(v)}</b></div>`).join('')}
+ <label class="f" for="jfix">Correct the shot<select id="jfix">${SHOTS.map(x=>`<option ${x===(fix||t.shot)?'selected':''}>${x}</option>`).join('')}</select></label><div class="row"><button class="btn sm gh" data-act="jaccept" ${closed?'disabled':''}>Accept AI</button><button class="btn sm" data-act="jfix" ${closed?'disabled':''}>Save correction</button><button class="btn sm gh" data-act="jall" ${closed?'disabled':''}>Accept all remaining</button></div>${s.flags.length?`<span class="bd w">A tag was flagged on ball ${s.flags.map(x=>x+1).join(', ')}</span>`:''}</div></div></div>`};
+
+/* owner */
+const studentsOf=o=>[...new Set(S.links.filter(l=>l.org===o&&(l.status==='active'||l.status==='consent')).map(l=>l.player))];
+VIEWS.odash=p=>{const o=p.owner[0];const st=studentsOf(o);const marks=o==='o_elite'?Object.values(S.att):[];const rate=Math.round(marks.filter(x=>x==='P').length/Math.max(1,marks.length)*100);const fees=o==='o_elite'?S.fees:[];const paid=fees.filter(f=>f.status==='paid').length;const col=fees.length?Math.round(paid/fees.length*100):0;const over=fees.filter(f=>f.status==='overdue').length;const reqs=S.requests.filter(r=>r.org===o&&r.status==='Pending').length;const vids=S.sessions.filter(s=>s.org===o).length;const cons=st.filter(x=>P(x).age<18&&!P(x).consent).length;
+ return `<div class="stack" style="gap:16px"><div class="stack" style="gap:2px"><span class="sm mu">${esc(O(o).name)} · Academy owner</span><h1>This week at the academy</h1></div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${[['Active students',st.length],['Attendance today',rate+'%'],['Fees collected',col+'%'],['Overdue fees',over],['Coach requests',reqs],['Video sessions',vids]].map(([k,v])=>`<div class="card"><span class="xs mu">${k}</span><div class="kpi">${v}</div></div>`).join('')}</div>
+ <div class="g2"><div class="card stack"><b>Needs attention</b>${over?`<span class="sm">${over} student${over>1?'s have':' has'} fees overdue. <button class="back sm" data-act="go" data-r="ofees">Open fees</button></span>`:''}${reqs?`<span class="sm">${reqs} purchase request${reqs>1?'s':''} from coaches. <button class="back sm" data-act="go" data-r="oreq">Review</button></span>`:''}${cons?`<span class="sm">${cons} under-18 player${cons>1?'s are':' is'} waiting for parental consent.</span>`:''}<span class="sm">Storage at ${Math.round(S.usage[o].st/S.usage[o].stMax*100)}% of the plan.</span></div><div class="card stack"><b>Your cric360 subscriptions</b><div class="row between sm"><span>Academy Manager</span><b>${st.length} active students</b></div><div class="row between sm"><span>Video Analysis · Academy</span><b>${S.usage[o].st} GB used</b></div><div class="row between sm"><span>Video coverage</span><b>${S.coverage.filter(c=>c.org===o).length} booked</b></div><span class="xs mu">Bundle discount applied · renews 1 Jan</span></div></div></div>`};
+
+VIEWS.opeople=p=>{const o=p.owner[0];const coaches=Object.values(S.people).filter(x=>x.coach&&x.coach.includes(o));const st=studentsOf(o);const eds=Object.values(S.people).filter(x=>x.editor&&x.editor.includes(O(o).name));
+ return `<div class="stack" style="gap:16px"><h1>People</h1><div class="g2"><div class="card stack"><b>Coaches · ${coaches.length}</b>${coaches.map(c=>`<div class="row between sm"><span>${esc(c.name)}</span><span class="bd">${c.coach.length>1?'also coaches elsewhere':'academy only'}</span></div>`).join('')}<div class="row" style="align-items:flex-end"><label class="f" for="ocn" style="flex:1">Invite a coach<input id="ocn" type="text" placeholder="Coach's name"></label><button class="btn sm" data-act="invcoach">Invite</button></div></div>
+ <div class="card stack"><b>Players · ${st.length}</b>${st.map(x=>`<div class="row between sm"><span>${esc(P(x).name)}${P(x).age<18?' · '+P(x).age:''}</span><span class="bd ${P(x).age<18&&!P(x).consent?'w':'g'}">${P(x).age<18&&!P(x).consent?'Consent pending':'Active'}</span></div>`).join('')}</div>
+ <div class="card stack"><b>Editors</b>${eds.length?eds.map(e=>`<div class="row between sm"><span>${esc(e.name)}</span><span class="bd">in-house · by cric360</span></div>`).join(''):'<span class="sm mu">You use the cric360 editor pool. Only cric360 can make editors.</span>'}<button class="btn gh sm" data-act="askeditor">Ask cric360 for an in-house editor</button></div></div></div>`};
+
+VIEWS.ofees=p=>p.owner[0]!=='o_elite'?`<div class="stack" style="gap:16px"><h1>Fees</h1><div class="card stack"><b>No fee plans yet</b><span class="sm">Add Academy Manager fee plans to start collecting fees by UPI link.</span></div></div>`:`<div class="stack" style="gap:16px"><div class="row between"><h1>Fees · December</h1><button class="btn" data-act="remind">Send reminders (${S.fees.filter(f=>f.status!=='paid').length})</button></div><div class="card"><div class="tbl"><table><thead><tr><th>Student</th><th>Amount</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>${S.fees.map(f=>`<tr><td><b>${esc(P(f.who).name)}</b></td><td style="white-space:nowrap">₹${f.amt.toLocaleString('en-IN')}</td><td style="white-space:nowrap">${esc(f.due)}</td><td><span class="bd ${f.status==='paid'?'g':f.status==='overdue'?'w':'b'}">${f.status[0].toUpperCase()+f.status.slice(1)}</span></td><td>${f.status==='paid'?'':`<button class="btn sm gh" data-act="markpaid" data-id="${f.id}">Mark paid (cash)</button>`}</td></tr>`).join('')}</tbody></table></div></div><span class="xs mu">Students and parents pay by UPI link straight into the academy’s own account. cric360 tracks it and never holds the money. Sample amounts.</span></div>`;
+
+VIEWS.oreq=p=>{const rs=S.requests.filter(r=>r.org===p.owner[0]);return `<div class="stack" style="gap:16px"><h1>Requests from coaches</h1>${rs.length?rs.map(r=>`<div class="card row between"><span class="stack" style="gap:2px"><b>${esc(P(r.from).name)} · ${esc(r.label)}</b><span class="xs mu">${esc(r.t)} · sample price ${esc(r.price)}</span></span>${r.status==='Pending'?`<span class="row"><button class="btn sm" data-act="approve" data-id="${r.id}">Approve and pay</button><button class="btn sm gh" data-act="declinereq" data-id="${r.id}">Decline</button></span>`:`<span class="bd ${r.status==='Approved'?'g':'w'}">${esc(r.status)}</span>`}</div>`).join(''):'<div class="card stack"><span>No requests yet.</span><span class="sm mu">Switch to Vikram → Plan to send one.</span></div>'}</div>`};
+
+VIEWS.oplan=p=>{const o=p.owner[0];return `<div class="stack" style="gap:16px"><h1>Plan and rules</h1><div class="card stack">${meter(S.usage[o].st,S.usage[o].stMax,'Storage (GB)')}${meter(S.usage[o].ai,S.usage[o].aiMax,'AI balls this month')}</div><div class="card stack"><b>Book video coverage</b><div class="row" style="align-items:flex-end"><label class="f" for="cvw" style="flex:1 1 200px">What to film<input id="cvw" type="text" value="U-16 match vs Deccan CA"></label><label class="f" for="cvd" style="flex:1 1 120px">Date<input id="cvd" type="text" value="Sat 20 Dec"></label><button class="btn" data-act="bookcov">Book</button></div><span class="xs mu">A cric360 videographer films it. The academy owns the session and pays per session.</span></div><div class="card stack"><b>Academy rules</b>${[['share','Coaches here can see each other’s sessions for shared players'],['download','Allow download by default on shared sessions'],['otp','Require phone codes only (turn off quick PIN)']].map(([k,l])=>`<label class="ck"><input type="checkbox" data-act="rule" data-k="${k}" ${S.acad[k]?'checked':''}>${l}</label>`).join('')}</div></div>`};
+
+/* admin */
+VIEWS.aorgs=p=>`<div class="stack" style="gap:16px"><div class="row between"><h1>Organisations</h1><button class="btn" data-act="modal" data-k="neworg">Create organisation</button></div><div class="card"><div class="tbl"><table><thead><tr><th>Organisation</th><th>Type</th><th>Plan</th><th>Status</th><th></th></tr></thead><tbody>${Object.values(S.orgs).map(o=>`<tr><td><b>${esc(o.name)}</b></td><td class="sm">${o.kind==='academy'?'Academy, '+o.centric+'-centric':o.kind==='coach'?'Solo coach':'Personal player'}</td><td class="sm">${esc(o.plan)}</td><td><span class="bd ${o.status==='Active'?'g':o.status==='Suspended'?'':o.status.startsWith('Trial')?'b':'w'}">${esc(o.status)}</span></td><td>${o.status==='Suspended'?`<button class="btn sm gh" data-act="orgst" data-id="${o.id}" data-v="Active">Restore</button>`:`<button class="btn sm gh" data-act="orgst" data-id="${o.id}" data-v="Suspended">Suspend</button>`}</td></tr>`).join('')}</tbody></table></div></div><span class="xs mu">A suspended plan can still view and export, but not upload, tag or share.</span></div>`;
+
+VIEWS.apeople=p=>`<div class="stack" style="gap:16px"><h1>People</h1><div class="card"><div class="tbl"><table><thead><tr><th>Person</th><th>Roles now</th><th></th></tr></thead><tbody>${Object.values(S.people).filter(x=>x.id!=='dhead'&&x.id!=='admin').map(x=>{const r=[];if(x.admin)r.push('Super admin');if(x.owner)r.push('Academy owner');if(x.coach)r.push('Coach');if(x.editor)r.push('Editor ('+x.editor+')');if(isPlayer(x))r.push('Player');if(x.disabled)r.push('Disabled');return `<tr><td><b>${esc(x.name)}</b>${x.age?`<br><span class="xs mu">${x.age}</span>`:''}</td><td class="sm">${esc(r.join(', ')||'—')}</td><td><span class="row">${x.editor?`<button class="btn sm gh" data-act="revoked" data-id="${x.id}">Revoke editor</button>`:(x.age||0)>=18||!x.age?`<button class="btn sm gh" data-act="modal" data-k="mked" data-id="${x.id}">Make editor</button>`:''}</span></td></tr>`}).join('')}</tbody></table></div></div><span class="xs mu">Only super admins make editors. Each change asks for a fresh code and is logged.</span></div>`;
+
+VIEWS.aeditors=p=>{const eds=Object.values(S.people).filter(x=>x.editor);const un=S.sessions.filter(s=>s.stage==='waiting'&&!s.editor);
+ return `<div class="stack" style="gap:16px"><h1>Editors and assignments</h1><div class="card stack"><b>Videos with no editor · ${un.length}</b>${un.map(s=>`<div class="li"><span class="grow"><b>${esc(s.type)} · ${s.balls} balls</b><br><span class="xs mu">Owner: ${esc(P(s.owner).name)} · ${esc(O(s.org).name)} · ${esc(s.date)}</span></span><select id="as-${s.id}" aria-label="Editor">${eds.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('')}</select><button class="btn sm" data-act="assign" data-id="${s.id}">Assign</button></div>`).join('')||'<span class="sm mu">All videos have an editor.</span>'}</div>
+ <div class="g2"><div class="card stack"><b>Editors</b><div class="tbl"><table><thead><tr><th>Editor</th><th>Open jobs</th><th>Turnaround</th></tr></thead><tbody>${eds.map(e=>`<tr><td><b>${esc(e.name)}</b><br><span class="xs mu">${esc(e.editor)}</span></td><td>${S.sessions.filter(s=>s.editor===e.id&&(s.stage==='waiting'||s.stage==='editing')).length}</td><td>${14+hash(e.id)%12} h</td></tr>`).join('')}</tbody></table></div></div>
+ <div class="card stack"><b>Assignment rules</b>${S.rules.map(r=>`<div class="row between sm"><span>All new sessions from ${r.by} ${esc(P(r.who).name)} → ${esc(P(r.editor).name)}</span><button class="btn sm gh" data-act="delrule" data-id="${r.id}">End</button></div>`).join('')}<div class="row" style="align-items:flex-end"><label class="f" for="rwho" style="flex:1 1 150px">Coach or player<select id="rwho">${Object.values(S.people).filter(x=>x.coach||isPlayer(x)).map(x=>`<option value="${x.id}">${esc(x.name)} (${x.coach?'coach':'player'})</option>`).join('')}</select></label><label class="f" for="red" style="flex:1 1 120px">Editor<select id="red">${eds.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('')}</select></label><button class="btn sm" data-act="addrule">Add rule</button></div></div></div></div>`};
+
+VIEWS.agrants=p=>`<div class="stack" style="gap:16px"><h1>Ability grants</h1><div class="card stack"><div class="row" style="align-items:flex-end"><label class="f" for="gw" style="flex:1 1 150px">Person<select id="gw">${Object.values(S.people).filter(x=>x.coach||isPlayer(x)).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></label><label class="f" for="ga" style="flex:1 1 150px">Ability<select id="ga"><option>Curate</option><option>Tag and analyse</option><option>Run AI auto-tag</option></select></label><label class="f" for="gs" style="flex:1 1 150px">Scope<select id="gs"><option>Own players</option><option>One coach's players</option><option>One organisation</option></select></label><button class="btn" data-act="addgrant">Grant with fresh code</button></div></div><div class="card"><div class="list">${S.grants.map(g=>`<div class="li"><span class="grow"><b>${esc(P(g.who).name)}</b> · ${esc(g.what)} · ${esc(g.scope)}${g.limit?' · '+esc(g.limit):''}<br><span class="xs mu">${g.active?'Granted '+esc(g.on):'Revoked'}</span></span>${g.active?`<button class="btn sm gh" data-act="revokeg" data-id="${g.id}">Revoke</button>`:''}</div>`).join('')}</div></div></div>`;
+
+VIEWS.acover=p=>`<div class="stack" style="gap:16px"><h1>Video coverage bookings</h1><div class="card"><div class="list">${S.coverage.map(c=>`<div class="li"><span class="grow"><b>${esc(c.what)}</b><br><span class="xs mu">${esc(O(c.org).name)} · ${esc(c.date)}</span></span><span class="bd ${c.status==='Uploaded'?'g':'b'}">${esc(c.status)}</span>${c.status!=='Uploaded'?`<button class="btn sm" data-act="filmed" data-id="${c.id}">Filmed: upload for owner</button>`:''}</div>`).join('')||'<span class="sm mu">No bookings.</span>'}</div></div><span class="xs mu">Uploading creates the session for whoever booked it and routes it to an editor.</span></div>`;
+
+VIEWS.alog=p=>`<div class="stack" style="gap:16px"><h1>Audit log</h1><div class="card"><div class="list">${S.log.map(l=>`<div class="li"><span class="xs mu" style="width:70px">${esc(l.t)}</span><span class="grow sm"><b>${esc(l.who)}</b> · ${esc(l.text)}</span></div>`).join('')}</div></div></div>`;
+
+/* sign-up */
+VIEWS.signup=()=>{const u=S.su;
+ if(u.step==='phone')return `<div class="stack" style="gap:18px;padding-top:24px"><h1>Sign up with your phone</h1><div class="card stack"><label class="f" for="sph">Mobile number<input id="sph" type="tel" value="+91 90080 55621"></label></div><button class="btn" data-act="su" data-s="otp">Send code</button></div>`;
+ if(u.step==='otp')return `<div class="stack" style="gap:18px;padding-top:24px"><h1>Enter the code</h1><div class="card stack"><label class="f" for="sotp">6-digit code<input id="sotp" type="text" value="739 104"></label><span class="xs mu">Sent by SMS · WhatsApp as fallback</span></div><button class="btn" data-act="su" data-s="role">Verify</button></div>`;
+ if(u.step==='role')return `<div class="stack" style="gap:14px;padding-top:24px"><h1>How will you use cric360?</h1>${[['player',"I'm a player",'Free to start, no payment'],['coach',"I'm a coach",'Coach plan · 14-day free trial'],['academy',"We're an academy or club",'Academy plan · 14-day free trial']].map(([k,t,d])=>`<button class="persona" data-act="su" data-s="${k}"><b>${t}</b><span class="sm mu">${d}</span></button>`).join('')}<div class="note">Got an invite? Open its link instead. It's free for you.</div></div>`;
+ if(u.step==='player')return `<div class="stack" style="gap:16px;padding-top:24px"><h1>About you</h1><div class="card stack"><label class="f" for="sun">Full name<input id="sun" type="text" value="Kabir Malhotra"></label><label class="f" for="sua">Age<input id="sua" type="text" value="15" inputmode="numeric"></label><label class="f" for="sug">Parent or guardian's mobile (needed under 18)<input id="sug" type="tel" value="+91 99001 77812"></label><span class="xs mu">Under 18: your guardian approves before any video is processed. Payments never need their approval.</span></div><button class="btn" data-act="sumake" data-k="player">Create my account</button></div>`;
+ if(u.step==='coach')return `<div class="stack" style="gap:16px;padding-top:24px"><h1>Set up your coaching</h1><div class="card stack"><label class="f" for="sun">Your name<input id="sun" type="text" value="Imran Qureshi"></label><label class="f" for="sucn">Coaching name players see<input id="sucn" type="text" value="Imran Qureshi Pace Coaching"></label><span class="sm">Coach plan · 14 days free · up to 25 players · sample price ₹999 a month after</span></div><button class="btn" data-act="sumake" data-k="coach">Start trial</button></div>`;
+ if(u.step==='academy')return `<div class="stack" style="gap:16px;padding-top:24px"><h1>Set up your academy</h1><div class="card stack"><label class="f" for="sun">Your name<input id="sun" type="text" value="Lakshmi Iyer"></label><label class="f" for="suan">Academy name<input id="suan" type="text" value="Chennai Cricket Academy"></label><fieldset class="stack" style="border:0;padding:0;margin:0"><legend class="sm" style="font-weight:600;margin-bottom:6px">Who owns new videos?</legend><label class="ck"><input type="radio" name="suc" value="coach" checked>Coach-centric (most academies)</label><label class="ck"><input type="radio" name="suc" value="player">Player-centric</label></fieldset></div><button class="btn" data-act="sumake" data-k="academy">Create academy and start trial</button></div>`;
+ return `<div class="stack" style="gap:16px;padding-top:24px"><h1>You're in</h1><div class="card stack"><span>${esc(u.summary||'')}</span></div><button class="btn" data-act="become" data-id="${u.id}">Continue as ${esc(first(P(u.id).name))}</button><button class="btn gh" data-act="suagain">Sign up someone else</button></div>`};
+}
+</script>
+<script>
+{
+const {VIEWS,ACT,ballsFor}=window.C360;
+const SC=['Single','Two','Four'],FS=['Edge','Beaten'];
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const ORDER=['Sat 29 Nov','Sun 30 Nov','Mon 1 Dec','Tue 2 Dec','Wed 3 Dec','Thu 4 Dec','Fri 5 Dec','Sat 6 Dec','Today'];
+const dkey=s=>{const i=ORDER.indexOf(s.date);return i<0?ORDER.length:i};
+/* which sessions a viewer may analyse for a player: the player sees own + shared to them; a coach sees own sessions of that player + what the player shared with them */
+function sourceSessions(pid,viewer){return S.sessions.filter(s=>{if(s.player!==pid)return false;if(s.owner===pid&&s.aiPaused)return false;if(viewer===pid)return s.owner===pid||s.sharedWith.includes(pid);if(s.owner===viewer)return !['waiting','editing'].includes(s.stage);return s.owner===pid&&s.sharedWith.includes(viewer)}).sort((a,b)=>dkey(a)-dkey(b))}
+function ballsOf(ss,viewer){const out=[];ss.forEach(s=>ballsFor(s,viewer).forEach(i=>{const t=tagsOf(s.id,i);out.push({s,i,shot:s.fix[i]||t.shot,out:t.out,len:t.len,line:t.line,foot:t.foot})}));return out}
+const stats=a=>({n:a.length,sc:pct(a.filter(b=>SC.includes(b.out)).length,a.length),four:pct(a.filter(b=>b.out==='Four').length,a.length),fs:pct(a.filter(b=>FS.includes(b.out)).length,a.length),dot:pct(a.filter(b=>b.out==='Dot').length,a.length)});
+const group=(a,k)=>{const g={};a.forEach(b=>{(g[b[k]]??=[]).push(b)});return Object.entries(g).map(([name,list])=>({name,list,...stats(list)}))};
+const bar=(v,c)=>`<div class="meter" style="height:10px"><i style="width:${v}%;background:${c}"></i></div>`;
+
+function insights(pid,viewer,src){
+ const all=sourceSessions(pid,viewer);const ss=all.filter(s=>src==='all'||(src==='mine'?s.owner===pid:s.owner===src));const bs=ballsOf(ss,viewer);const T=stats(bs);
+ const lens=group(bs,'len').filter(g=>g.n>=4),shots=group(bs,'shot').filter(g=>g.n>=3).sort((a,b)=>b.n-a.n),feet=group(bs,'foot');
+ const worstLen=[...lens].sort((a,b)=>b.fs-a.fs)[0],bestLen=[...lens].sort((a,b)=>b.sc-a.sc)[0];
+ const bestShot=[...shots].sort((a,b)=>b.sc-a.sc)[0],riskShot=[...shots].sort((a,b)=>b.fs-a.fs)[0];
+ const per=ss.map(s=>({s,...stats(bs.filter(b=>b.s===s))})).filter(x=>x.n);
+ const strengths=[],work=[];
+ if(bestShot)strengths.push([`${bestShot.name} is your most productive shot: ${bestShot.sc}% of ${bestShot.n} balls scored${bestShot.four?`, ${bestShot.four}% went for four`:''}.`,bestShot.list.find(b=>SC.includes(b.out))]);
+ if(bestLen&&bestLen!==worstLen)strengths.push([`You score most against ${bestLen.name.toLowerCase()} balls: ${bestLen.sc}% scoring shots.`,bestLen.list.find(b=>SC.includes(b.out))]);
+ if(worstLen&&worstLen.fs>0)work.push([`${worstLen.name} balls cause the most trouble: ${worstLen.fs}% edged or beaten across ${worstLen.n} balls.`,worstLen.list.find(b=>FS.includes(b.out))]);
+ if(riskShot&&riskShot.fs>0&&riskShot!==bestShot)work.push([`${riskShot.name} is your riskiest shot: ${riskShot.fs}% false shots.`,riskShot.list.find(b=>FS.includes(b.out))]);
+ if(feet.length===2){const[a,b]=feet.sort((x,y)=>x.fs-y.fs);if(b.fs-a.fs>=5)work.push([`More false shots off the ${b.name.toLowerCase()} (${b.fs}%) than the ${a.name.toLowerCase()} (${a.fs}%).`,b.list.find(x=>FS.includes(x.out))])}
+ let trend='';if(per.length>=2){const f=per[0],l=per[per.length-1];trend=l.fs<f.fs?`False shots down from ${f.fs}% to ${l.fs}% between ${f.s.date} and ${l.s.date}.`:l.fs>f.fs?`False shots up from ${f.fs}% to ${l.fs}% between ${f.s.date} and ${l.s.date}.`:`False shots steady at ${l.fs}% across your sessions.`}
+ const headline=!bs.length?'No tagged balls yet':worstLen&&worstLen.fs>=20?`${worstLen.name} balls are the thing to work on`:bestShot?`${bestShot.name} is working: ${bestShot.sc}% of balls scored`:`${T.sc}% scoring shots across ${bs.length} balls`;
+ const coaches=[...new Set(all.filter(s=>s.owner!==pid).map(s=>s.owner))];
+ const notes=viewer===pid?ss.filter(s=>s.owner!==pid).flatMap(s=>ballsFor(s,pid).filter(i=>s.notes[i]).map(i=>({s,i,text:s.notes[i]}))).slice(-4).reverse():[];
+ const drills=ss.filter(s=>s.drill&&s.owner!==pid);
+ return {all,ss,bs,T,lens,shots,per,strengths,work,trend,headline,coaches,notes,drills}}
+
+function insView(pid,viewer,backRoute){const p=P(pid);const src=S.params.src||'all';const I=insights(pid,viewer,src);const isMe=viewer===pid;
+ const chips=isMe?[['all','All sessions'],['mine','Mine'],...I.coaches.map(c=>[c,'Coach '+first(P(c).name)])]:[];
+ const watch=(item)=>item?`<button class="btn sm gh" data-act="inswatch" data-id="${item.s.id}" data-b="${item.i}">Watch ball ${item.i+1}</button>`:'';
+ const sevr=v=>v>=25?'var(--warn)':v>=15?'#C9A227':'var(--gr)';
+ return `<div class="stack" style="gap:18px">${backRoute?`<button class="back" data-act="go" data-r="${backRoute}">‹ My players</button>`:''}
+ <div class="stack" style="gap:6px"><span class="sm mu">${isMe?'My insights':esc(p.name)+' · insights'} · from ${I.bs.length} tagged ball${I.bs.length===1?'':'s'} in ${I.ss.length} session${I.ss.length===1?'':'s'}</span><h1>${esc(I.headline)}</h1>${I.trend?`<span class="sm">${esc(I.trend)}</span>`:''}</div>
+ ${chips.length>1?`<div class="row" role="group" aria-label="Sessions to include">${chips.map(([k,l])=>`<button class="chip ${src===k?'on':''}" data-act="inssrc" data-s="${k}">${esc(l)}</button>`).join('')}</div>`:''}
+ ${!I.bs.length?`<div class="card stack"><b>Nothing to analyse yet</b><span class="sm">${isMe?'Upload a session or ask your coach to share one. Insights build up as balls are tagged.':'You have no assessed sessions of this player, and they haven’t shared any with you.'}</span></div>`:`
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${[['Balls analysed',I.T.n,''],['Scoring shots',I.T.sc+'%',''],['Boundaries',I.T.four+'%',''],['Edged or beaten',I.T.fs+'%',I.T.fs>=20?'var(--warn)':'']].map(([k,v,c])=>`<div class="card"><span class="xs mu">${k}</span><div class="kpi" style="${c?'color:'+c:''}">${v}</div></div>`).join('')}</div>
+ <div class="g2"><div class="card stack"><b style="color:var(--gr)">Strengths</b>${I.strengths.map(([t,it])=>`<div class="stack" style="gap:6px;border-top:1px solid var(--ln);padding-top:10px"><span class="sm">${esc(t)}</span>${watch(it)}</div>`).join('')||'<span class="sm mu">Not enough balls yet.</span>'}</div>
+ <div class="card stack"><b style="color:var(--warn)">Work on</b>${I.work.map(([t,it])=>`<div class="stack" style="gap:6px;border-top:1px solid var(--ln);padding-top:10px"><span class="sm">${esc(t)}</span>${watch(it)}</div>`).join('')||'<span class="sm mu">No clear weak spot in these balls.</span>'}</div></div>
+ <div class="g2"><div class="card stack"><div class="row between"><b>By length</b><span class="xs mu">scoring · edged or beaten</span></div>${I.lens.map(g=>`<div class="stack" style="gap:4px"><div class="row between sm"><span>${esc(g.name)} <span class="mu">· ${g.n} balls</span></span><span style="white-space:nowrap"><b>${g.sc}%</b> · <b style="color:${sevr(g.fs)}">${g.fs}%</b></span></div>${bar(g.sc,'var(--gr)')}${bar(g.fs,sevr(g.fs))}</div>`).join('')}</div>
+ <div class="card stack"><b>By shot</b><div class="tbl"><table><thead><tr><th>Shot</th><th style="text-align:right">Balls</th><th style="text-align:right">Scored</th><th style="text-align:right">False</th></tr></thead><tbody>${I.shots.slice(0,6).map(g=>`<tr><td>${esc(g.name)}</td><td style="text-align:right">${g.n}</td><td style="text-align:right">${g.sc}%</td><td style="text-align:right;color:${sevr(g.fs)}">${g.fs}%</td></tr>`).join('')}</tbody></table></div></div></div>
+ <div class="card stack"><div class="row between"><b>Session by session</b><span class="xs mu">edged or beaten, oldest first</span></div>${I.per.map(x=>`<div class="row" style="gap:12px"><span class="sm" style="flex:0 0 190px">${esc(x.s.date)} · ${esc(x.s.owner===pid?'Mine':'Coach '+first(P(x.s.owner).name))}</span><span style="flex:1 1 120px">${bar(x.fs,sevr(x.fs))}</span><b class="sm" style="width:44px;text-align:right">${x.fs}%</b></div>`).join('')}</div>`}
+ ${isMe&&(I.notes.length||I.drills.length)?`<div class="g2">${I.notes.length?`<div class="card stack"><b>What your coaches said</b>${I.notes.map(n=>`<div class="coach stack" style="gap:2px"><span class="xs" style="font-weight:600">Coach ${esc(first(P(n.s.owner).name))} · ${esc(n.s.title)} · ball ${n.i+1}</span><span class="sm">${esc(n.text)}</span></div>`).join('')}</div>`:''}${I.drills.length?`<div class="card stack"><b>Drills</b>${I.drills.map(s=>`<div class="row between sm"><span>${esc(s.drill.text)}</span>${s.drillDone?'<span class="bd g">Done</span>':`<span class="bd b">Due ${esc(s.drill.due)}</span>`}</div>`).join('')}<span class="xs mu">${I.drills.filter(s=>s.drillDone).length} of ${I.drills.length} done</span></div>`:''}</div>`:''}
+ <span class="xs mu">${isMe?'Built only from sessions you can see: your own, and the balls your coaches chose to share. Coaches never see your insights from other coaches’ sessions.':'Built only from your own sessions of '+esc(first(p.name))+' and sessions '+esc(first(p.name))+' shared with you. Other coaches’ sessions are never included.'} Figures come from AI and editor tags on sample data.</span></div>`}
+
+VIEWS.ins=p=>insView(p.id,p.id,'');
+VIEWS.cins=p=>{const pl=S.params.pl;if(!pl)return VIEWS.missing();return insView(pl,p.id,'cplayers')};
+ACT.inssrc=d=>{S.params.src=d.s};
+ACT.inswatch=d=>{const s=sess(d.id);const p=me();if(s.player===p.id){S.route='sess';S.params={id:d.id,b:+d.b}}else{S.route='csess1';S.params={id:d.id,b:+d.b,mode:'assess'}}};
+ACT.cins=d=>{S.route='cins';S.params={pl:d.pl}};
+window.C360.insights=insights;
+}
+</script>
+<script>
+{
+const {VIEWS,ACT,MODALS,render,ballsFor}=window.C360;
+const PRICES={ai:['100 AI balls','₹149'],st:['25 GB storage','₹99 a month'],pro:['Player Pro','₹299 a month'],cai:['500 AI balls','₹599'],cst:['50 GB storage','₹199 a month'],cov:['Video coverage, one session','₹1,500']};
+MODALS.buy=m=>{const[i,pr]=PRICES[m.item];const p=me();const o=p.coach?ws(p):p.personal;return `<h2>${m.item==='pro'?'Upgrade to Player Pro':'Buy '+esc(i)}</h2><div class="card stack" style="gap:0">${[['What',i+(m.item.includes('st')||m.item==='pro'?', monthly':', one-off')],['For',O(o).name],['Total',pr+' incl. GST (sample)']].map(([k,v])=>`<div class="row between" style="padding:10px 0;border-bottom:1px solid var(--ln)"><span class="mu">${k}</span><b>${esc(v)}</b></div>`).join('')}</div><div class="card row between"><span><span class="xs mu">Pay with</span><br><b>UPI · ${esc(first(p.name).toLowerCase())}@okbank</b></span><span class="sm mu">${p.age&&p.age<18?'No parent approval needed':''}</span></div><button class="btn" data-act="pay" data-item="${m.item}">Pay ${esc(pr)}</button><span class="xs mu">You’d approve it in your UPI app. A GST invoice is emailed.</span><button class="btn gh" data-act="close">Cancel</button>`};
+MODALS.share=m=>{const p=me();const s=sess(m.id);const cs=[...new Set(S.links.filter(l=>l.player===p.id&&l.status==='active').map(l=>l.coach))];return `<h2>Share “${esc(s.title)}”</h2>${cs.length?cs.map(c=>`<label class="ck"><input type="checkbox" class="shc" value="${c}" ${s.sharedWith.includes(c)?'checked':''}>Coach ${esc(P(c).name)}</label>`).join(''):'<span class="sm">You have no coaches yet. Accept an invite first.</span>'}<label class="ck"><input type="checkbox" id="shdl">Allow download</label><span class="xs mu">Each coach sees only what you share with them.</span><button class="btn" data-act="doshareown">Save sharing</button><button class="btn gh" data-act="close">Cancel</button>`};
+MODALS.notes=()=>{const p=me();const ns=S.notes[p.id]||[];return `<h2>Notifications</h2>${ns.map(n=>`<div class="row between sm" style="border-bottom:1px solid var(--ln);padding:8px 0"><span>${esc(n.text)}</span><span class="xs mu">${esc(n.t)}</span></div>`).join('')||'<span class="sm mu">Nothing new.</span>'}<button class="btn gh" data-act="close">Close</button>`};
+MODALS.journey=()=>`<h2>Try this as ${S.me==='new'?'a new user':esc(first(me().name))}</h2><ol class="stack" style="gap:8px;padding-left:20px;margin:0">${(window.C360.J[S.me]||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol><button class="btn" data-act="close">Got it</button>`;
+MODALS.neworg=()=>`<h2>Create organisation</h2><label class="f" for="non">Name<input id="non" type="text" value="Mysore Cricket School"></label><label class="f" for="nok">Type<select id="nok"><option value="coach">Academy, coach-centric</option><option value="player">Academy, player-centric</option></select></label><label class="f" for="nop">Plan<select id="nop"><option>Academy trial</option><option>Academy</option><option>Enterprise</option></select></label><label class="f" for="noa">First org admin's mobile<input id="noa" type="tel" value="+91 98860 11223"></label><button class="btn" data-act="mkorg">Create and invite admin</button><button class="btn gh" data-act="close">Cancel</button>`;
+MODALS.mked=m=>`<h2>Make ${esc(P(m.id).name)} an editor</h2><label class="ck"><input type="radio" name="esc" value="cric360 pool" checked>cric360 editor pool · work from anyone</label><label class="ck"><input type="radio" name="esc" value="in-house, Elite Cricket Academy">One academy only · Elite Cricket Academy</label><span class="xs mu">Their own library stays. A Work queue appears, empty until you assign work.</span><button class="btn" data-act="mked" data-id="${m.id}">Make editor with fresh code</button><button class="btn gh" data-act="close">Cancel</button>`;
+MODALS.confirmdel=()=>`<h2>Delete this session?</h2><span class="sm">It’s removed for you and anyone you shared it with. This can’t be undone.</span><button class="btn dg" data-act="dodel">Delete</button><button class="btn gh" data-act="close">Keep it</button>`;
+
+const val=id=>{const e=document.getElementById(id);return e?e.value:''};
+const chk=id=>{const e=document.getElementById(id);return !!(e&&e.checked)};
+const radio=n=>(document.querySelector(`input[name="${n}"]:checked`)||{}).value;
+const go=r=>{S.route=r;S.params={}};
+const editorFor=s=>{const r=S.rules.find(r=>(r.by==='coach'&&r.who===s.owner)||(r.by==='player'&&r.who===s.player));return r?r.editor:null};
+
+Object.assign(ACT,{
+ become:d=>{S.me=d.id;S.route='';S.params={};S.modal=null;if(d.id==='new')S.su={step:'phone'}},
+ reset:()=>{try{localStorage.removeItem(KEY)}catch(e){}S=seed();toast('Demo reset')},
+ journey:()=>{S.modal={kind:'journey'}},
+ close:()=>{S.modal=null},closebg:(d,el,e)=>{if(e.target===el)S.modal=null},
+ go:d=>go(d.r),
+ pin:d=>{S.params.pin=!!d.v},
+ signin:()=>{S.signedIn[S.me]=true;S.params={};log('Signed in')},
+ pickws:d=>{const p=me();S.ws[p.id]=d.w;S.wsChosen[p.id]=true;go('chome')},
+ switchws:()=>{S.wsChosen[S.me]=false},
+ bell:()=>{S.modal={kind:'notes'};(S.notes[S.me]||[]).forEach(n=>n.read=true)},
+ filt:d=>{S.params.f=d.f},
+ open:d=>{S.route='sess';S.params={id:d.id}},
+ ball:d=>{S.params.b=+d.b},
+ view:d=>{S.params.view=d.v},
+ drill:()=>{const s=sess(S.params.id);s.drillDone=true;notify(s.owner,first(me().name)+' finished the drill on “'+s.title+'”');toast('Drill marked done. Your coach is told.')},
+ savenote:()=>{const s=sess(S.params.id);const b=S.params.b??ballsFor(s,S.me)[0];(s.priv[S.me]??={})[b]=val('pnote');toast('Private note saved')},
+ tocmp:()=>{const s=sess(S.params.id);const b=S.params.b??ballsFor(s,S.me)[0];S.route='cmp';S.params={ca:s.id+':'+b}},
+ share:()=>{S.modal={kind:'share',id:S.params.id}},
+ doshareown:()=>{const s=sess(S.modal.id);const sel=[...document.querySelectorAll('.shc:checked')].map(e=>e.value);sel.filter(c=>!s.sharedWith.includes(c)).forEach(c=>notify(c,first(me().name)+' shared “'+s.title+'” with you'));s.sharedWith=sel;s.share.download=chk('shdl');S.modal=null;log('Shared own session with '+(sel.map(c=>P(c).name).join(', ')||'nobody'));toast(sel.length?'Shared with '+sel.map(c=>'Coach '+first(P(c).name)).join(', '):'Now private')},
+ dl:()=>toast('Download started (demo)'),
+ fwd:()=>toast('Forwarded (demo). Coach Vikram allowed forwarding.'),
+ del:()=>{S.modal={kind:'confirmdel'}},
+ dodel:()=>{S.sessions=S.sessions.filter(s=>s.id!==S.params.id);S.modal=null;go('lib');toast('Session deleted')},
+ ownlib:()=>{const p=me();const id='o_'+p.id;S.orgs[id]={id,name:first(p.name)+' (own library)',kind:'personal',centric:'player',plan:'Player Free',status:'Active'};S.usage[id]={st:0,stMax:2,ai:0,aiMax:0};p.personal=id;log('Started own library');toast('Your own library is ready. Option 3: Mine + coaches.')},
+ consent:()=>{me().consent=true;S.links.filter(l=>l.player===S.me&&l.status==='consent').forEach(l=>l.status='active');toast('Guardian approved. Uploads are open.')},
+ upself:()=>{const p=me();const u=S.usage[p.personal];const views=[chk('uf')&&'front',chk('us')&&'side'].filter(Boolean);if(!views.length){toast('Choose at least one camera view');return}const balls=12+hash(Date.now())%12;const id='s'+(++S.n)+'u';const ai=u.ai+balls<=u.aiMax;if(ai)u.ai+=balls;u.st=+(u.st+0.6*views.length).toFixed(1);S.sessions.unshift(mk({id,title:val('utype')+' · new upload',type:val('utype'),date:'Today',owner:p.id,org:p.personal,player:p.id,balls,views,stage:'mine',aiPaused:!ai}));log('Uploaded own session');S.route='sess';S.params={id};toast(ai?'Uploaded and AI-tagged':'Uploaded. Auto-tag paused: no AI balls left.')},
+ buy:d=>{S.modal={kind:'buy',item:d.item}},
+ pay:d=>{const p=me();const o=p.coach?ws(p):p.personal;const u=S.usage[o];const[i,pr]=PRICES[d.item];if(d.item==='ai')u.aiMax+=100;if(d.item==='cai')u.aiMax+=500;if(d.item==='st')u.stMax+=25;if(d.item==='cst')u.stMax+=50;if(d.item==='pro'){S.orgs[o].plan='Player Pro';u.stMax=25;u.aiMax=300}if(d.item==='cov')S.coverage.push({id:'c'+(++S.n),org:o,by:p.id,what:'Private session filming',date:'Sat 20 Dec',status:'Booked'});const no='C360-2026-'+(4813+S.n++);S.invoices.unshift({no,who:p.id,item:i,amt:pr});S.sessions.filter(s=>s.owner===p.id&&s.aiPaused&&u.ai+s.balls<=u.aiMax).forEach(s=>{s.aiPaused=false;u.ai+=s.balls});S.modal=null;log('Bought '+i);toast('Paid '+pr+' · '+i+' added · invoice '+no)},
+ accept:d=>{const p=me();const l=S.links.find(l=>l.player===p.id&&l.coach===d.c&&l.org===d.o);l.status=p.age<18&&!p.consent?'consent':'active';if(radio('sh-'+d.c)==='all')S.sessions.filter(s=>s.owner===p.id).forEach(s=>{if(!s.sharedWith.includes(d.c))s.sharedWith.push(d.c)});notify(d.c,p.name+' accepted your invite');log('Accepted invite from '+P(d.c).name);go('lib');toast('You now work with Coach '+first(P(d.c).name))},
+ decline:d=>{const l=S.links.find(l=>l.player===S.me&&l.coach===d.c&&l.org===d.o);l.status='declined';toast('Invite declined')},
+ payfee:d=>{const f=S.fees.find(f=>f.id===d.id);f.status='paid';notify('ravi',P(f.who).name+' paid the December fee');log('Paid academy fee by UPI');toast('Paid ₹'+f.amt.toLocaleString('en-IN')+' to the academy by UPI')},
+ copen:d=>{S.route='csess1';S.params={id:d.id}},
+ invite:()=>{const p=me();const n=val('iname').trim();if(!n){toast('Add the player’s name');return}const id='p'+(++S.n);S.people[id]={id,name:n,age:chk('iu18')?15:21,consent:!chk('iu18')};S.links.push({coach:p.id,player:id,org:ws(p),status:'invited'});log('Invited '+n);toast('Invite sent to '+n+(chk('iu18')?' and their guardian':''))},
+ demoaccept:d=>{const l=S.links.find(l=>l.coach===S.me&&l.player===d.pl&&l.status==='invited');const pl=P(d.pl);l.status=pl.age<18&&!pl.consent?'consent':'active';toast(l.status==='active'?pl.name+' joined':'Waiting for '+first(pl.name)+'’s guardian')},
+ democonsent:d=>{const pl=P(d.pl);pl.consent=true;S.links.filter(l=>l.player===d.pl&&l.status==='consent').forEach(l=>l.status='active');toast('Guardian approved '+first(pl.name))},
+ cupload:()=>{const p=me();const[pl,org]=val('cpl').split('|');if(!pl){toast('Invite a player first');return}if(!canProcess(pl)){toast('Waiting for parental consent: no video yet');return}const views=[chk('cf')&&'front',chk('cside')&&'side'].filter(Boolean);if(!views.length){toast('Choose a camera view');return}const id='s'+(++S.n)+'c';const balls=16+hash(id)%10;const self=radio('ed')==='self';const s=mk({id,title:val('ctype')+' · '+(views.length>1?'front + side':'front'),type:val('ctype'),date:'Today',owner:p.id,org,player:pl,balls,views,stage:self?'ready':'waiting'});if(!self){s.editor=editorFor(s)}S.sessions.unshift(s);const u=S.usage[org];if(u)u.st=+(u.st+0.7*views.length).toFixed(1);S.ws[p.id]=org;log('Uploaded a session for '+P(pl).name+(self?' (editing it myself)':''));if(!self&&!s.editor)notify('admin','New video with no editor: '+P(p.id).name);if(s.editor)notify(s.editor,'New job '+jobNo(s)+' in your queue');S.route='csess1';S.params={id};toast(self?'Uploaded. Ready for your tagging and assessment.':s.editor?'Uploaded. Sent to an editor automatically.':'Uploaded. Waiting for cric360 to assign an editor.')},
+ skipedit:()=>{const s=sess(S.params.id);s.stage='ready';s.progress=s.balls;s.editor=s.editor||'farah';toast('Editing done (shortcut)')},
+ mode:d=>{S.params.mode=d.m},
+ key:()=>{const s=sess(S.params.id);const b=S.params.b??0;s.key=s.key.includes(b)?s.key.filter(x=>x!==b):[...s.key,b].sort((a,c)=>a-c)},
+ voice:()=>{const s=sess(S.params.id);const b=S.params.b??0;s.voice[b]=!s.voice[b];if(s.voice[b])toast('Voice note recorded (demo)')},
+ contact:()=>{const s=sess(S.params.id);const b=S.params.b??0;s.contact[b]=!s.contact[b]},
+ cnote:()=>{const s=sess(S.params.id);s.notes[S.params.b??0]=val('cnote');toast('Note saved')},
+ flag:()=>{const s=sess(S.params.id);const b=S.params.b??0;s.flags.push(b);if(s.editor){s.stage='editing';notify(s.editor,'A tag was flagged on job '+jobNo(s))}log('Flagged a tag');toast('Sent back to the editor. They won’t see who flagged it.')},
+ finish:()=>{const s=sess(S.params.id);s.summary=val('csum');s.rating=+val('crate');s.drill=val('cdrill')?{text:val('cdrill'),due:val('cdue')}:null;s.stage='assessed';S.params.mode='share';toast('Assessment saved')},
+ doshare:()=>{const s=sess(S.params.id);s.share={balls:radio('sb')||'all',views:chk('shv')||s.views.length<2,tags:chk('sht'),notes:chk('shn'),download:chk('shd'),forward:chk('shf')};if(!s.sharedWith.includes(s.player))s.sharedWith.push(s.player);s.stage='shared';S.params.mode='';notify(s.player,'Coach '+first(me().name)+' shared “'+s.title+'”');log('Shared a session with '+P(s.player).name);toast('Shared with '+P(s.player).name+'. They’re notified.')},
+ later:()=>{go('chome');toast('Saved. Not shared yet.')},
+ unshare:()=>{const s=sess(S.params.id);s.sharedWith=s.sharedWith.filter(x=>x!==s.player);s.stage='assessed';toast('Sharing stopped')},
+ mark:d=>{S.att[d.pl]=d.v},
+ saveatt:()=>{const p=me();const w=ws(p);const abs=S.links.filter(l=>l.coach===p.id&&l.org===w&&S.att[l.player]==='A').length;log('Saved attendance for U-16 Evening');toast('Saved. Parents of '+abs+' absent player'+(abs===1?'':'s')+' alerted.')},
+ reqbuy:d=>{const p=me();const w=ws(p);const label=d.item==='st'?'+50 GB storage, monthly':'500 AI balls';S.requests.unshift({id:'q'+(++S.n),from:p.id,org:w,item:d.item,label,price:d.item==='st'?'₹199 a month':'₹599',status:'Pending',t:now()});const owner=Object.values(S.people).find(x=>x.owner&&x.owner.includes(w));if(owner)notify(owner.id,p.name+' asked for '+label);log('Requested '+label+' from '+O(w).name);toast('Requested from '+O(w).name)},
+ startprivate:()=>{const p=me();const id='o_c'+p.id;S.orgs[id]={id,name:p.name+' Coaching',kind:'coach',centric:'coach',plan:'Coach trial',status:'Trial, 14 days'};S.usage[id]={st:0,stMax:100,ai:0,aiMax:1500};p.coach.push(id);toast('Private coaching started. Pick it from the workspace switcher.')},
+ leave:()=>{const p=me();const w=ws(p);const priv=p.coach.find(x=>O(x).kind==='coach');[...document.querySelectorAll('.lvinv:checked')].forEach(e=>{S.links.push({coach:p.id,player:e.value,org:priv,status:'invited'})});S.sessions.filter(s=>s.owner===p.id&&s.org===w).forEach(s=>s.owner='dhead');S.links.filter(l=>l.coach===p.id&&l.org===w).forEach(l=>l.status='ended');p.coach=p.coach.filter(x=>x!==w);S.ws[p.id]=p.coach[0];log('Left '+O(w).name+'; sessions handed to the academy');go('chome');toast('You left '+O(w).name+'. Its sessions stay with it.')},
+ job:d=>{const s=sess(d.id);if(s.stage==='waiting')s.stage='editing';S.route='job';S.params={id:d.id}},
+ jaccept:()=>{const s=sess(S.params.id);const b=S.params.b??0;s.rev[b]=1;delete s.fix[b];s.progress=Object.keys(s.rev).length;S.params.b=Math.min(b+1,s.balls-1)},
+ jfix:()=>{const s=sess(S.params.id);const b=S.params.b??0;s.rev[b]=1;s.fix[b]=val('jfix');s.flags=s.flags.filter(x=>x!==b);s.progress=Object.keys(s.rev).length;S.params.b=Math.min(b+1,s.balls-1);toast('Corrected')},
+ jall:()=>{const s=sess(S.params.id);for(let i=0;i<s.balls;i++)s.rev[i]=1;s.progress=s.balls},
+ sync:()=>toast('Sync nudged by 1 frame (demo)'),
+ closejob:()=>{const s=sess(S.params.id);s.stage='ready';s.progress=s.balls;s.flags=[];notify(s.owner,'Ready to assess: '+P(s.player).name+' · '+s.title);log('Closed job '+jobNo(s));go('queue');toast('Job closed. The owner is notified, and your access ends.')},
+ approve:d=>{const r=S.requests.find(r=>r.id===d.id);r.status='Approved';const u=S.usage[r.org];if(r.item==='st')u.stMax+=50;else u.aiMax+=500;notify(r.from,'Your request for '+r.label+' was approved');log('Approved '+r.label+' for '+P(r.from).name);toast('Approved and paid. Added to the academy plan.')},
+ declinereq:d=>{const r=S.requests.find(r=>r.id===d.id);r.status='Declined';notify(r.from,'Your request for '+r.label+' was declined');toast('Declined')},
+ markpaid:d=>{S.fees.find(f=>f.id===d.id).status='paid';toast('Marked paid')},
+ remind:()=>{const n=S.fees.filter(f=>f.status!=='paid');n.forEach(f=>notify(f.who,'Reminder: academy fee due '+f.due));toast('Reminders sent by WhatsApp and SMS to '+n.length)},
+ invcoach:()=>{const n=val('ocn').trim();if(!n){toast('Add a name');return}toast('Invite sent to '+n)},
+ askeditor:()=>{notify('admin','Elite Cricket Academy asked for an in-house editor');log('Asked cric360 for an in-house editor');toast('Request sent to cric360')},
+ bookcov:()=>{const p=me();S.coverage.push({id:'c'+(++S.n),org:p.owner[0],by:'vikram',what:val('cvw'),date:val('cvd'),status:'Booked'});notify('admin','Video coverage booked by '+O(p.owner[0]).name);log('Booked video coverage');toast('Booked. cric360 will confirm the videographer.')},
+ rule:(d,el)=>{S.acad[d.k]=el.checked},
+ modal:d=>{S.modal={kind:d.k,id:d.id}},
+ mkorg:()=>{const id='o'+(++S.n);S.orgs[id]={id,name:val('non'),kind:'academy',centric:val('nok'),plan:val('nop'),status:val('nop')==='Academy trial'?'Trial, 14 days':'Active'};S.usage[id]={st:0,stMax:500,ai:0,aiMax:5000};S.modal=null;log('Created '+val('non'));toast('Created. Invite sent to the first org admin.')},
+ orgst:d=>{S.orgs[d.id].status=d.v;log((d.v==='Suspended'?'Suspended ':'Restored ')+S.orgs[d.id].name);toast(d.v==='Suspended'?'Suspended: view and export only':'Restored')},
+ mked:d=>{P(d.id).editor=radio('esc');S.modal=null;log('Made '+P(d.id).name+' an editor ('+P(d.id).editor+')');notify(d.id,'You are now a cric360 editor. Look for Work queue.');toast(P(d.id).name+' is now an editor')},
+ revoked:d=>{const p=P(d.id);S.sessions.filter(s=>s.editor===d.id&&(s.stage==='waiting'||s.stage==='editing')).forEach(s=>{s.editor=null;s.stage='waiting'});delete p.editor;log('Revoked editor role from '+p.name);toast('Editor role revoked. Open jobs went back to unassigned.')},
+ assign:d=>{const s=sess(d.id);s.editor=val('as-'+d.id);notify(s.editor,'New job '+jobNo(s)+' in your queue');log('Assigned job '+jobNo(s)+' to '+P(s.editor).name);toast('Assigned to '+P(s.editor).name+'. They see job '+jobNo(s)+' with no names.')},
+ addrule:()=>{const who=val('rwho');const by=P(who).coach?'coach':'player';S.rules.push({id:'r'+(++S.n),by,who,editor:val('red')});S.sessions.filter(s=>s.stage==='waiting'&&!s.editor&&((by==='coach'&&s.owner===who)||(by==='player'&&s.player===who))).forEach(s=>s.editor=val('red'));log('Added assignment rule');toast('Rule added')},
+ delrule:d=>{S.rules=S.rules.filter(r=>r.id!==d.id);toast('Rule ended')},
+ addgrant:()=>{S.grants.unshift({id:'g'+(++S.n),who:val('gw'),what:val('ga'),scope:val('gs'),limit:val('ga')==='Run AI auto-tag'?'300 balls a month':'',on:'Today',active:true});if(val('ga')==='Tag and analyse')P(val('gw')).grantTag=true;log('Granted '+val('ga')+' to '+P(val('gw')).name);toast('Granted and logged')},
+ revokeg:d=>{const g=S.grants.find(g=>g.id===d.id);g.active=false;if(g.what==='Tag and analyse')P(g.who).grantTag=false;log('Revoked a grant from '+P(g.who).name);toast('Revoked')},
+ filmed:d=>{const c=S.coverage.find(c=>c.id===d.id);c.status='Uploaded';const owner=c.by||'vikram';const pl=(S.links.find(l=>l.coach===owner&&l.org===c.org&&l.status==='active')||{}).player||'arjun';const id='s'+(++S.n)+'v';const s=mk({id,title:'Video coverage · '+c.what,type:'Match',date:c.date,owner,org:c.org,player:pl,balls:48,views:['front','side'],stage:'waiting'});s.editor=editorFor(s);S.sessions.unshift(s);notify(owner,'Your video coverage is uploaded: '+c.what);log('Uploaded coverage for '+O(c.org).name);toast('Uploaded for '+P(owner).name+(s.editor?' and sent to an editor':'. Assign an editor in Editors.'))},
+ su:d=>{S.su.step=d.s},
+ sumake:d=>{const id='u'+(++S.n);const name=val('sun')||'New user';if(d.k==='player'){const age=parseInt(val('sua'),10)||18;S.orgs['o_'+id]={id:'o_'+id,name:first(name)+' (own library)',kind:'personal',centric:'player',plan:'Player Free',status:'Active'};S.usage['o_'+id]={st:0,stMax:2,ai:0,aiMax:0};S.people[id]={id,name,age,personal:'o_'+id,consent:age>=18,guardian:age<18?'Guardian':undefined};S.su.summary=age<18?'Player Free is ready. Your guardian got a request to approve; until then nothing of yours is processed. Payments never need their approval.':'Player Free is ready with your own library.'}
+  if(d.k==='coach'){S.orgs['o_'+id]={id:'o_'+id,name:val('sucn')||name+' Coaching',kind:'coach',centric:'coach',plan:'Coach trial',status:'Trial, 14 days'};S.usage['o_'+id]={st:0,stMax:100,ai:0,aiMax:1500};S.people[id]={id,name,coach:['o_'+id]};S.su.summary='Coach plan trial started. No payment until 3 days before it ends. Next: invite your players.'}
+  if(d.k==='academy'){S.orgs['o_'+id]={id:'o_'+id,name:val('suan')||'New academy',kind:'academy',centric:radio('suc')||'coach',plan:'Academy trial',status:'Trial, 14 days'};S.usage['o_'+id]={st:0,stMax:500,ai:0,aiMax:5000};S.people[id]={id,name,owner:['o_'+id]};S.su.summary='Academy trial started and you are its owner. Next: invite coaches and players.'}
+  S.su.step='done';S.su.id=id;S.signedIn[id]=true;log('Signed up: '+name)},
+ suagain:()=>{S.su={step:'phone'}}
+});
+window.C360.go=go;
+
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;if(a==='closebg'&&e.target!==el)return;if(el.tagName==='INPUT'&&el.type==='checkbox'&&a==='rule'){ACT.rule(el.dataset,el);save();return}const f=ACT[a];if(!f)return;if(el.tagName==='A')e.preventDefault();f(el.dataset,el,e);render()});
+document.addEventListener('change',e=>{const el=e.target;const k=el.dataset&&el.dataset.chg;if(!k)return;if(k==='persona'){if(el.value)ACT.become({id:el.value});else{S.me=null}}if(k==='ca'||k==='cb')S.params[k]=el.value;render()});
+render();
+}
+</script>
+</body>
+</html>
