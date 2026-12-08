@@ -120,7 +120,7 @@ textarea{height:80px;padding:10px 12px;resize:vertical}
 <div id="app"><div class="demo"><b>cric360 prototype</b><span>Loading the demo…</span></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
-const KEY='cric360-demo-v4';
+const KEY='cric360-demo-v5';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const first=n=>String(n).split(' ')[0];
@@ -165,7 +165,7 @@ function seed(){return{
   rohan:{id:'rohan',name:'Rohan Iyer',age:15,academy:'o_elite',branch:'b_wf',batch:'U-16 Evening',consent:true},
   sahil:{id:'sahil',name:'Sahil Verma',age:16,academy:'o_elite',branch:'b_wf',batch:'U-16 Evening',consent:true},
   ishaan:{id:'ishaan',name:'Ishaan Das',age:13,academy:'o_elite',branch:'b_wf',batch:'U-14 Evening',consent:true},
-  zoya:{id:'zoya',name:'Zoya Mirza',age:14,academy:'o_elite',branch:'b_wf',batch:'U-14 Evening',consent:true},
+  zoya:{id:'zoya',name:'Zoya Mirza',age:14,academy:'o_elite',branch:'b_wf',batch:'U-14 Evening',consent:true,visit:{b:'b_ind',until:'20 Dec',reason:'Closer to school during exams'}},
   arjun:{id:'arjun',name:'Arjun Reddy',age:20},
   nikhil:{id:'nikhil',name:'Nikhil Rao',age:23},
   tanvi:{id:'tanvi',name:'Tanvi Joshi',age:21},
@@ -239,13 +239,13 @@ const J={
  rahul:['Accept Coach Anil’s invite under Invites','Upload a session to your library','Open a session, add a private note, share it with Anil','Buy AI balls in My plan'],
  aisha:['Open a coach session and mark the drill done','Start your own free library (option 2 becomes 3)','Check fees and attendance on Academy home'],
  dev:['My insights: strengths and what to work on, then watch the ball','Filter the library by coach','Compare balls from different coaches','Open your own session and share it','Buy 100 AI balls in My plan'],
- meera:['My insights from Coach Vikram’s sessions','Academy home: pay the December fee by UPI','Open Coach Vikram’s session, mark the drill done','Under 18, but pays directly: no parent approval'],
+ meera:['Academy home: ask to change branch, permanently or for a while','My insights from Coach Vikram’s sessions','Academy home: pay the December fee by UPI','Open Coach Vikram’s session, mark the drill done','Under 18, but pays directly: no parent approval'],
  anil:['Players → Insights for Dev (only what you can see)','Upload a session for Dev','Switch to Super admin and assign an editor','Switch to Priya to close the job, then assess and share','Invite a player'],
  sanjay:['Pick Elite or your Batting Clinic at sign-in','Elite: mark attendance, upload for Sahil (academy pays)','Switch to your Batting Clinic from the header','Clinic: assess Tanvi’s session and share it (your plan pays)','Players: academy and private players kept apart'],
- kavya:['Dashboard for Whitefield only','Mark branch attendance','Send fee reminders for Whitefield','Request 500 AI balls from Ravi (she can’t buy)','Switch to Ravi and approve it'],
+ kavya:['People: ask Ravi to move a player, permanently or for a while','Dashboard for Whitefield only','Mark branch attendance','Send fee reminders for Whitefield','Request 500 AI balls from Ravi (she can’t buy)','Switch to Ravi and approve it'],
  vikram:['Pick a workspace, then switch it from the header','Mark attendance at Elite','Upload, assess and share','Request more storage from the academy','Leave Deccan Cricket Academy'],
  priya:['Open job in Work queue: front and side synced','Accept AI tags and close the job','Check your own library in My library'],
- ravi:['Dashboard: compare Indiranagar and Whitefield side by side','Branches: move Zoya to Indiranagar, or add a branch','Branches: make Sanjay manager of Indiranagar (coach and manager, one login)','Fees: filter by branch; each branch has its own UPI account','Approve a coach’s purchase request','Mark a fee paid or send reminders','Book video coverage'],
+ ravi:['People: see each player’s home branch; Zoya is visiting Indiranagar until 20 Dec','People → Move…: move a player permanently or for a while','Dashboard: compare Indiranagar and Whitefield side by side','Branches: move Zoya to Indiranagar, or add a branch','Branches: make Sanjay manager of Indiranagar (coach and manager, one login)','Fees: filter by branch; each branch has its own UPI account','Approve a coach’s purchase request','Mark a fee paid or send reminders','Book video coverage'],
  admin:['Assign an editor to an unassigned video','Make someone an editor in People','Create an organisation','Mark video coverage filmed'],
  new:['Sign up as a player, coach or academy','Try a date of birth under 18 to see guardian consent']
 };
@@ -527,9 +527,9 @@ const val=id=>{const e=document.getElementById(id);return e?e.value:''};
 const BR=()=>S.branches||(S.branches={});
 const brsOf=o=>Object.values(BR()).filter(b=>b.org===o&&!b.closed);
 const bn=id=>(BR()[id]||{}).name||'No branch';
-const inB=(x,b)=>!b||b==='all'||P(x).branch===b;
+const inB=(x,b)=>!b||b==='all'||P(x).branch===b||(P(x).visit||{}).b===b;
 const studs=(o,b)=>[...new Set(S.links.filter(l=>l.org===o&&(l.status==='active'||l.status==='consent')).map(l=>l.player))].filter(x=>inB(x,b));
-const feesB=(o,b)=>o==='o_elite'?S.fees.filter(f=>inB(f.who,b)):[];
+const feesB=(o,b)=>o==='o_elite'?S.fees.filter(f=>!b||b==='all'||P(f.who).branch===b):[];
 const coachesB=(o,b)=>Object.values(S.people).filter(x=>x.coach&&x.coach.includes(o)&&(!b||b==='all'||((x.branches||{})[o]||[]).includes(b)));
 const sessB=(o,b)=>S.sessions.filter(s=>s.org===o&&inB(s.player,b));
 const mgrOf=b=>Object.values(S.people).find(x=>x.manages&&Object.values(x.manages).some(a=>a.includes(b)));
@@ -571,7 +571,7 @@ VIEWS.mdash=p=>{const[o,b]=myBr(p);const s=stat(o,b);const mine=S.requests.filte
  <div class="g2"><div class="card stack"><b>Needs attention</b>${s.over?`<span class="sm">${s.over} overdue fee${s.over>1?'s':''}. <button class="back sm" data-act="go" data-r="mfees">Open fees</button></span>`:'<span class="sm">No overdue fees.</span>'}${mine?`<span class="sm">${mine} request${mine>1?'s':''} waiting for ${esc(Object.values(S.people).find(x=>x.owner&&x.owner.includes(o)).name)}.</span>`:''}</div>
  <div class="card stack"><b>What you can do here</b><span class="sm">Attendance, fees, batches and coaches for ${esc(bn(b))} only.</span><span class="sm mu">The plan, billing and other branches stay with the owner. Purchases are sent to the owner as requests.</span></div></div></div>`};
 VIEWS.matt=p=>{const[o,b]=myBr(p);const pls=studs(o,b);const pr=pls.filter(x=>S.att[x]!=='A').length;
- return `<div class="stack" style="gap:16px"><div class="stack" style="gap:2px"><span class="sm mu">${esc(bn(b))} · Today · all batches</span><h1>Branch attendance</h1></div><div class="card row between" style="background:#14201A;color:#fff;border:0"><span>Present</span><span class="kpi" style="font-size:22px">${pr} of ${pls.length}</span></div><div class="card"><div class="list">${pls.map(x=>{const a=S.att[x]||'P';return `<div class="li"><span class="av" aria-hidden="true">${esc(ini(P(x).name))}</span><span class="grow"><b>${esc(P(x).name)}</b><br><span class="xs mu">${esc(P(x).batch||'U-16 Evening')}</span></span><span class="seg"><button class="${a==='P'?'on':''}" data-act="mark" data-pl="${x}" data-v="P">Present</button><button class="${a==='A'?'on':''}" data-act="mark" data-pl="${x}" data-v="A">Absent</button></span></div>`}).join('')}</div></div><button class="btn" data-act="msaveatt">Save attendance</button></div>`};
+ return `<div class="stack" style="gap:16px"><div class="stack" style="gap:2px"><span class="sm mu">${esc(bn(b))} · Today · all batches</span><h1>Branch attendance</h1></div><div class="card row between" style="background:#14201A;color:#fff;border:0"><span>Present</span><span class="kpi" style="font-size:22px">${pr} of ${pls.length}</span></div><div class="card"><div class="list">${pls.map(x=>{const a=S.att[x]||'P';return `<div class="li"><span class="av" aria-hidden="true">${esc(ini(P(x).name))}</span><span class="grow"><b>${esc(P(x).name)}</b><br><span class="xs mu">${esc(P(x).batch||'U-16 Evening')}${P(x).visit&&P(x).visit.b===b?' · visiting from '+esc(bn(P(x).branch))+' until '+esc(P(x).visit.until):P(x).visit?' · away at '+esc(bn(P(x).visit.b)):''}</span></span><span class="seg"><button class="${a==='P'?'on':''}" data-act="mark" data-pl="${x}" data-v="P">Present</button><button class="${a==='A'?'on':''}" data-act="mark" data-pl="${x}" data-v="A">Absent</button></span></div>`}).join('')}</div></div><button class="btn" data-act="msaveatt">Save attendance</button></div>`};
 VIEWS.mfees=p=>{const[o,b]=myBr(p);const due=feesB(o,b).filter(f=>f.status!=='paid').length;return `<div class="stack" style="gap:16px"><div class="row between"><h1>Fees · ${esc(bn(b))}</h1><button class="btn" data-act="remindb" data-b="${b}">Send reminders (${due})</button></div>${feeTable(o,b,false)}<span class="xs mu">Paid into ${esc(BR()[b].upi)}. Other branches’ fees are not shown to you.</span></div>`};
 VIEWS.mpeople=p=>{const[o,b]=myBr(p);return `<div class="stack" style="gap:16px"><h1>People · ${esc(bn(b))}</h1><div class="g2"><div class="card stack"><b>Coaches · ${coachesB(o,b).length}</b>${coachesB(o,b).map(c=>`<div class="row between sm"><span>${esc(c.name)}</span><span class="bd">${((c.branches||{})[o]||[]).length>1?'also at '+esc(((c.branches||{})[o]).filter(x=>x!==b).map(bn).join(', ')):'this branch only'}</span></div>`).join('')}<div class="row" style="align-items:flex-end"><label class="f" for="mcn" style="flex:1">Invite a coach to ${esc(bn(b))}<input id="mcn" type="text" placeholder="Coach's name"></label><button class="btn sm" data-act="minvco">Invite</button></div></div>
  <div class="card stack"><b>Players · ${studs(o,b).length}</b>${studs(o,b).map(x=>`<div class="row between sm"><span>${esc(P(x).name)}${P(x).age<18?' · '+P(x).age:''}</span><span class="bd ${P(x).age<18&&!P(x).consent?'w':'g'}">${P(x).age<18&&!P(x).consent?'Consent pending':'Active'}</span></div>`).join('')}<span class="xs mu">Moving a player to another branch is done by the owner.</span></div></div></div>`};
@@ -580,7 +580,7 @@ VIEWS.mreq=p=>{const[o,b]=myBr(p);const mine=S.requests.filter(r=>r.from===p.id)
 /* coach: branch filter on attendance */
 const _att=VIEWS.att;
 VIEWS.att=p=>{const w=ws(p);const mb=((p.branches||{})[w]||[]).filter(x=>BR()[x]&&!BR()[x].closed);if(!mb.length)return _att(p);const b=mb.includes(S.params.br)?S.params.br:mb[0];
- const pls=S.links.filter(l=>l.coach===p.id&&l.org===w&&(l.status==='active'||l.status==='consent')).map(l=>l.player).filter(x=>P(x).branch===b);const pr=pls.filter(x=>S.att[x]!=='A').length;
+ const pls=S.links.filter(l=>l.coach===p.id&&l.org===w&&(l.status==='active'||l.status==='consent')).map(l=>l.player).filter(x=>P(x).branch===b||(P(x).visit||{}).b===b);const pr=pls.filter(x=>S.att[x]!=='A').length;
  return `<div class="stack" style="gap:16px"><div class="stack" style="gap:2px"><span class="sm mu">${esc(O(w).name)} · ${esc(bn(b))} · Today 4:00 to 6:30 PM</span><h1>U-16 Evening</h1></div>${mb.length>1?`<div class="seg" role="radiogroup" aria-label="Branch">${mb.map(x=>`<button role="radio" aria-checked="${x===b}" class="${x===b?'on':''}" data-act="brf" data-b="${x}">${esc(bn(x))}</button>`).join('')}</div>`:''}<div class="card row between" style="background:#14201A;color:#fff;border:0"><span>Attendance</span><span class="kpi" style="font-size:22px">${pr} of ${pls.length} present</span></div>
  <div class="card"><div class="list">${pls.map(x=>{const pl=P(x);const a=S.att[x]||'P';return `<div class="li"><span class="av" aria-hidden="true">${esc(ini(pl.name))}</span><span class="grow"><b>${esc(pl.name)}</b><br><span class="xs mu">${pl.age<18&&!pl.consent?'Waiting for parental consent: no video':pl.age<18?'Guardian linked':'Adult'}</span></span><span class="seg"><button class="${a==='P'?'on':''}" data-act="mark" data-pl="${x}" data-v="P">Present</button><button class="${a==='A'?'on':''}" data-act="mark" data-pl="${x}" data-v="A">Absent</button></span></div>`}).join('')||'<div class="li sm mu">No players of yours at this branch.</div>'}</div></div><button class="btn" data-act="saveatt">Save attendance</button><span class="xs mu">${mb.length>1?'You coach at '+mb.map(bn).join(' and ')+': one Elite workspace, filtered by branch.':'Fees aren’t shown to coaches.'}</span></div>`};
 
@@ -709,6 +709,55 @@ window.C360.go=go;
 
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;if(a==='closebg'&&e.target!==el)return;if(el.tagName==='INPUT'&&el.type==='checkbox'&&a==='rule'){ACT.rule(el.dataset,el);save();return}const f=ACT[a];if(!f)return;if(el.tagName==='A')e.preventDefault();f(el.dataset,el,e);render()});
 document.addEventListener('change',e=>{const el=e.target;const k=el.dataset&&el.dataset.chg;if(!k)return;if(k==='persona'){if(el.value)ACT.become({id:el.value});else{S.me=null}}if(k==='ca'||k==='cb')S.params[k]=el.value;render()});
+render();
+}
+</script>
+<script>
+/* branch moves: permanent or temporary */
+{
+const {VIEWS,ACT,MODALS,render}=window.C360;
+const val=id=>{const e=document.getElementById(id);return e?e.value:''};
+const BR=()=>S.branches||{};
+const bn=id=>(BR()[id]||{}).name||'No branch';
+const brsOf=o=>Object.values(BR()).filter(b=>b.org===o&&!b.closed);
+const studsAll=o=>[...new Set(S.links.filter(l=>l.org===o&&(l.status==='active'||l.status==='consent')).map(l=>l.player))];
+const visTxt=x=>{const v=P(x).visit;return v?'Training at '+bn(v.b)+' until '+v.until:''};
+const ownerOf=o=>Object.values(S.people).find(x=>x.owner&&x.owner.includes(o));
+const typeRadios=n=>`<fieldset class="stack" style="border:0;padding:0;margin:0;gap:8px"><legend class="sm" style="margin-bottom:6px"><b>How long?</b></legend><label class="ck"><input type="radio" name="${n}" value="perm" checked><span><b>Permanently</b><br><span class="xs mu">Home branch changes. Fees move to the new branch’s plan from the next cycle; sessions and history go with them.</span></span></label><label class="ck"><input type="radio" name="${n}" value="temp"><span><b>For a while</b><br><span class="xs mu">Trains and is marked present at the new branch. Home branch, fees and records stay where they are.</span></span></label></fieldset><div class="row"><label class="f" for="${n}_u" style="flex:1 1 120px">Until (if for a while)<input id="${n}_u" type="text" value="31 Dec"></label><label class="f" for="${n}_r" style="flex:2 1 180px">Reason<input id="${n}_r" type="text" value="Closer to school during exams"></label></div>`;
+const radio=n=>(document.querySelector(`input[name="${n}"]:checked`)||{}).value;
+const doMove=(x,to,kind,until,reason,by)=>{const p=P(x);if(kind==='temp'){p.visit={b:to,until:until||'31 Dec',reason};notify(x,'You can train at '+bn(to)+' until '+p.visit.until+'. Your home branch is still '+bn(p.branch)+'.');log((by||'')+'Temporary move: '+p.name+' to '+bn(to)+' until '+p.visit.until);return p.name+' trains at '+bn(to)+' until '+p.visit.until}
+ const from=bn(p.branch);p.branch=to;delete p.visit;notify(x,'Your home branch is now '+bn(to)+'. Fees follow from the next cycle.');log((by||'')+'Moved '+p.name+' from '+from+' to '+bn(to)+' permanently');return p.name+' now belongs to '+bn(to)};
+
+const _op=VIEWS.opeople;
+VIEWS.opeople=p=>{const o=p.owner[0];const bs=brsOf(o);if(!bs.length)return _op(p);const f=S.params.br||'all';const coaches=Object.values(S.people).filter(x=>x.coach&&x.coach.includes(o));
+ const st=studsAll(o).filter(x=>f==='all'||P(x).branch===f||(P(x).visit||{}).b===f);
+ return `<div class="stack" style="gap:16px"><h1>People</h1><div class="seg" role="radiogroup" aria-label="Branch">${[['all','All branches'],...bs.map(b=>[b.id,b.name])].map(([k,l])=>`<button role="radio" aria-checked="${k===f}" class="${k===f?'on':''}" data-act="brf" data-b="${k}">${esc(l)}</button>`).join('')}</div>
+ <div class="card stack"><b>Players · ${st.length}</b><div class="tbl"><table><thead><tr><th>Player</th><th>Home branch</th><th>Batch</th><th>Status</th><th></th></tr></thead><tbody>${st.map(x=>{const q=P(x);const away=q.visit;return `<tr><td><b>${esc(q.name)}</b>${q.age<18?`<br><span class="xs mu">${q.age} · guardian linked</span>`:''}</td><td>${esc(bn(q.branch))}</td><td>${esc(q.batch||'U-16 Evening')}</td><td>${q.age<18&&!q.consent?'<span class="bd w">Consent pending</span>':away?`<span class="bd b">${esc(visTxt(x))}</span>`:'<span class="bd g">Active</span>'}</td><td style="white-space:nowrap">${away?`<button class="btn sm gh" data-act="endvisit" data-id="${x}">End early</button>`:''}<button class="btn sm gh" data-act="modal" data-k="move" data-id="${x}">Move…</button></td></tr>`}).join('')}</tbody></table></div><span class="xs mu">A player visiting another branch shows under both branches when filtered. Their fees stay with the home branch.</span></div>
+ <div class="g2"><div class="card stack"><b>Coaches · ${coaches.length}</b>${coaches.map(c=>`<div class="row between sm"><span>${esc(c.name)}</span><span class="bd">${esc(((c.branches||{})[o]||[]).map(bn).join(' and ')||'no branch')}${c.coach.length>1?' · also elsewhere':''}</span></div>`).join('')}<div class="row" style="align-items:flex-end"><label class="f" for="ocn" style="flex:1">Invite a coach<input id="ocn" type="text" placeholder="Coach's name"></label><button class="btn sm" data-act="invcoach">Invite</button></div></div>
+ <div class="card stack"><b>Editors</b><span class="sm mu">You use the cric360 editor pool. Only cric360 can make editors.</span><button class="btn gh sm" data-act="askeditor">Ask cric360 for an in-house editor</button></div></div></div>`};
+
+MODALS.move=m=>{const q=P(m.id);const o=q.academy;const to=brsOf(o).filter(b=>b.id!==q.branch);return `<h2>Move ${esc(q.name)}</h2><span class="sm">Home branch now: <b>${esc(bn(q.branch))}</b>${q.visit?' · '+esc(visTxt(m.id)):''}</span><label class="f" for="mvto">To branch<select id="mvto">${to.map(b=>`<option value="${b.id}" ${S.modal.to===b.id?'selected':''}>${esc(b.name)}</option>`).join('')}</select></label>${typeRadios('mvk')}<span class="xs mu">${q.age<18?'The player and their guardian are told.':'The player is told.'} Coaches at the new branch see them from today.</span><button class="btn" data-act="domove" data-id="${m.id}">Move player</button><button class="btn gh" data-act="close">Cancel</button>`};
+MODALS.askmove=()=>{const q=me();const to=brsOf(q.academy).filter(b=>b.id!==q.branch);return `<h2>Ask to change branch</h2><span class="sm">You train at <b>${esc(bn(q.branch))}</b>. The academy decides; you’ll get a notification.</span><label class="f" for="amto">Move to<select id="amto">${to.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('')}</select></label>${typeRadios('amk')}<button class="btn" data-act="askmove">Send request</button><button class="btn gh" data-act="close">Cancel</button>`};
+
+const _mp=VIEWS.mpeople;
+VIEWS.mpeople=p=>{const o=Object.keys(p.manages)[0],b=p.manages[o][0];const mine=studsAll(o).filter(x=>P(x).branch===b);const to=brsOf(o).filter(x=>x.id!==b);
+ return _mp(p).replace('<span class="xs mu">Moving a player to another branch is done by the owner.</span>',`<div class="stack" style="gap:8px;border-top:1px solid var(--ln);padding-top:12px"><b class="sm">Ask the owner to move a player</b><label class="f" for="rmp">Player<select id="rmp">${mine.map(x=>`<option value="${x}">${esc(P(x).name)}</option>`).join('')}</select></label><label class="f" for="rmto">To branch<select id="rmto">${to.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></label>${typeRadios('rmk')}<button class="btn sm" data-act="mreqmove">Send to owner</button><span class="xs mu">Only the owner moves players between branches.</span></div>`)};
+
+const _ah=VIEWS.ahome;
+VIEWS.ahome=p=>{const h=_ah(p);if(!p.branch||brsOf(p.academy).length<2)return h;const pend=S.requests.find(r=>r.item==='move'&&r.pl===p.id&&r.status==='Pending');
+ const card=`<div class="card row between"><span class="stack" style="gap:2px"><b>Branch · ${esc(bn(p.branch))}</b><span class="xs mu">${p.visit?esc(visTxt(p.id)):'Your home branch'}</span></span>${pend?'<span class="bd b">Change requested</span>':'<button class="btn sm gh" data-act="modal" data-k="askmove">Ask to change branch</button>'}</div>`;
+ return h.replace(/<\/div>$/,card+'</div>')};
+
+const mkReq=(from,o,x,to,kind,until,reason)=>{const label='Move '+P(x).name+' to '+bn(to)+(kind==='temp'?' until '+(until||'31 Dec'):' permanently');S.requests.unshift({id:'q'+(++S.n),from,org:o,item:'move',pl:x,to,kind,until,reason,label,price:'no charge',status:'Pending',t:now()});const ow=ownerOf(o);if(ow)notify(ow.id,P(from).name+' asked: '+label);log('Requested: '+label);return ow};
+const _ap=ACT.approve;
+Object.assign(ACT,{
+ xfer:()=>{S.modal={kind:'move',id:val('xp'),to:val('xb')}},
+ domove:d=>{const t=doMove(d.id,val('mvto'),radio('mvk'),val('mvk_u'),val('mvk_r'));S.modal=null;toast(t)},
+ endvisit:d=>{const q=P(d.id);const b=bn((q.visit||{}).b);delete q.visit;notify(d.id,'Your time at '+b+' has ended. Back to '+bn(q.branch)+'.');log('Ended '+q.name+'’s visit to '+b);toast(q.name+' is back at '+bn(q.branch))},
+ mreqmove:()=>{const p=me();const o=Object.keys(p.manages)[0];const ow=mkReq(p.id,o,val('rmp'),val('rmto'),radio('rmk'),val('rmk_u'),val('rmk_r'));toast('Sent to '+(ow?ow.name:'the owner')+' for approval')},
+ askmove:()=>{const p=me();const ow=mkReq(p.id,p.academy,p.id,val('amto'),radio('amk'),val('amk_u'),val('amk_r'));S.modal=null;toast('Request sent to '+(ow?ow.name:'the academy'))},
+ approve:d=>{const r=S.requests.find(r=>r.id===d.id);if(r&&r.item==='move'){r.status='Approved';const t=doMove(r.pl,r.to,r.kind,r.until,r.reason,'Approved: ');if(r.from!==r.pl)notify(r.from,'Approved: '+r.label);toast('Approved. '+t);return}_ap(d)}
+});
 render();
 }
 </script>
