@@ -120,7 +120,7 @@ textarea{height:80px;padding:10px 12px;resize:vertical}
 <div id="app"><div class="demo"><b>cric360 prototype</b><span>Loading the demo…</span></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
-const KEY='cric360-demo-v6';
+const KEY='cric360-demo-v7';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const first=n=>String(n).split(' ')[0];
@@ -169,13 +169,14 @@ function seed(){return{
   arjun:{id:'arjun',name:'Arjun Reddy',age:20},
   nikhil:{id:'nikhil',name:'Nikhil Rao',age:23},
   tanvi:{id:'tanvi',name:'Tanvi Joshi',age:21},
+  aarav:{id:'aarav',name:'Aarav Menon',age:12,guardian:'Lakshmi Menon',consent:true},
   kabir:{id:'kabir',name:'Kabir Shah',age:19},
   dhead:{id:'dhead',name:'Deccan head coach'}
  },
  links:[
   {coach:'vikram',player:'aisha',org:'o_elite',status:'active'},{coach:'vikram',player:'dev',org:'o_elite',status:'active'},{coach:'vikram',player:'meera',org:'o_elite',status:'active'},
   {coach:'vikram',player:'rohan',org:'o_elite',status:'active'},{coach:'vikram',player:'sahil',org:'o_elite',status:'active'},{coach:'vikram',player:'karan',org:'o_elite',status:'consent'},
-  {coach:'anil',player:'dev',org:'o_anil',status:'active'},{coach:'anil',player:'rahul',org:'o_anil',status:'invited'},
+  {coach:'anil',player:'dev',org:'o_anil',status:'active'},{coach:'anil',player:'aarav',org:'o_anil',status:'active'},{coach:'anil',player:'rahul',org:'o_anil',status:'invited'},
   {coach:'vikram',player:'arjun',org:'o_deccan',status:'active'},{coach:'vikram',player:'nikhil',org:'o_vik',status:'active'},
   {coach:'sanjay',player:'rohan',org:'o_elite',status:'active'},{coach:'sanjay',player:'sahil',org:'o_elite',status:'active'},{coach:'sanjay',player:'ishaan',org:'o_elite',status:'active'},{coach:'sanjay',player:'zoya',org:'o_elite',status:'active'},
   {coach:'sanjay',player:'tanvi',org:'o_san',status:'active'},{coach:'sanjay',player:'kabir',org:'o_san',status:'active'}
@@ -193,6 +194,7 @@ function seed(){return{
   mk({id:'s10',title:'Bowling nets · length',type:'Nets',date:'Wed 3 Dec',owner:'vikram',org:'o_elite',player:'aisha',balls:18,stage:'shared',sharedWith:['aisha'],editor:'farah',progress:18,key:[1,4,7,12],notes:{4:'Front knee braced well here.'},summary:'Consistent length; work on the yorker.',rating:3,drill:{text:'30 balls at the shoe target',due:'Fri 12 Dec'}}),
   mk({id:'s11',title:'Throwdowns · short ball',type:'Throwdowns',date:'Sat 29 Nov',owner:'dev',org:'o_dev',player:'dev',balls:14,stage:'mine'}),
   mk({id:'s12',title:'Private nets · cover drive',type:'Nets',date:'Fri 5 Dec',owner:'vikram',org:'o_vik',player:'nikhil',balls:16,stage:'ready',editor:'farah',progress:16}),
+  mk({id:'s17',title:'Morning spin nets',type:'Nets',date:'Today',owner:'anil',org:'o_anil',player:'aarav',balls:12,stage:'waiting'}),
   mk({id:'s13',title:'Academy nets · playing spin',type:'Nets',date:'Fri 5 Dec',owner:'sanjay',org:'o_elite',player:'rohan',balls:18,stage:'shared',sharedWith:['rohan'],editor:'farah',progress:18,key:[2,7,11],notes:{7:'Good stride to the pitch of the ball.'},summary:'Using the feet well against spin.',rating:4,drill:{text:'20 balls coming down the track',due:'Sat 13 Dec'}}),
   mk({id:'s14',title:'Academy nets · leaving outside off',type:'Nets',date:'Today',owner:'sanjay',org:'o_elite',player:'sahil',balls:20,stage:'waiting'}),
   mk({id:'s15',title:'Clinic · back-foot defence',type:'Nets',date:'Sat 6 Dec',owner:'sanjay',org:'o_san',player:'tanvi',balls:16,views:['front','side'],stage:'ready',editor:'priya',progress:16}),
@@ -204,6 +206,9 @@ function seed(){return{
  grants:[{id:'g1',who:'vikram',what:'Tag and analyse',scope:'Own players',limit:'',on:'12 Nov',active:true},{id:'g2',who:'anil',what:'Run AI auto-tag',scope:'Own players',limit:'300 balls a month',on:'20 Nov',active:true}],
  fees:[{id:'f1',who:'meera',amt:2500,due:'10 Dec',status:'due'},{id:'f2',who:'aisha',amt:2500,due:'10 Dec',status:'paid'},{id:'f3',who:'dev',amt:2500,due:'10 Dec',status:'paid'},{id:'f4',who:'rohan',amt:2500,due:'10 Dec',status:'due'},{id:'f5',who:'sahil',amt:2500,due:'30 Nov',status:'overdue'},{id:'f6',who:'ishaan',amt:2200,due:'10 Dec',status:'paid'},{id:'f7',who:'zoya',amt:2200,due:'10 Dec',status:'due'},{id:'f8',who:'karan',amt:2500,due:'10 Dec',status:'paid'},{id:'f9',who:'dev',amt:800,due:'10 Dec',status:'due',line:'Also: Whitefield · Weekend Match Practice'}],
  att:{aisha:'P',dev:'P',meera:'P',karan:'P',rohan:'P',sahil:'A',ishaan:'P',zoya:'P'},
+ cbatches:{o_anil:[{id:'cb1',name:'Tue & Thu · 6:00 AM spin nets',players:['dev','aarav']}],o_san:[{id:'cb2',name:'Sat & Sun · 7:00 AM batting clinic',players:['tanvi','kabir']}]},
+ chist:{o_anil:{dev:{p:6,n:7},aarav:{p:7,n:7}},o_san:{tanvi:{p:5,n:6},kabir:{p:4,n:6}}},
+ cpref:{},cmarks:{},cman:{},cfee:{},
  coverage:[{id:'c1',org:'o_deccan',by:'vikram',what:'Match vs Elite CA',date:'Sun 14 Dec',status:'Booked'}],
  acad:{share:false,download:false,otp:true},
  notes:{sanjay:[{t:'8:40',text:'Job closed: "Clinic · back-foot defence" is ready to assess',read:false}],vikram:[{t:'9:10',text:'Dev shared "Own nets · pull shot" with you',read:false}],dev:[{t:'Yesterday',text:'Coach Vikram shared "Academy nets · short ball"',read:false}]},
@@ -238,10 +243,10 @@ const viewsHtml=(s,b)=>{const v=S.params.view&&(S.params.view==='both'?s.views.l
 const J={
  rahul:['Accept Coach Anil’s invite under Invites','Upload a session to your library','Open a session, add a private note, share it with Anil','Buy AI balls in My plan'],
  aisha:['Open a coach session and mark the drill done','Start your own free library (option 2 becomes 3)','Check fees and attendance on Academy home'],
- dev:['My insights: strengths and what to work on, then watch the ball','Filter the library by coach','Compare balls from different coaches','Open your own session and share it','Buy 100 AI balls in My plan'],
+ dev:['My library: attendance with Coach Anil','My insights: strengths and what to work on, then watch the ball','Filter the library by coach','Compare balls from different coaches','Open your own session and share it','Buy 100 AI balls in My plan'],
  meera:['Academy home: ask to change branch, permanently or for a while','My insights from Coach Vikram’s sessions','Academy home: pay the December fee by UPI','Open Coach Vikram’s session, mark the drill done','Under 18, but pays directly: no parent approval'],
- anil:['Players → Insights for Dev (only what you can see)','Upload a session for Dev','Switch to Super admin and assign an editor','Switch to Priya to close the job, then assess and share','Invite a player'],
- sanjay:['Pick Elite or your Batting Clinic at sign-in','Elite: mark attendance, upload for Sahil (academy pays)','Switch to your Batting Clinic from the header','Clinic: assess Tanvi’s session and share it (your plan pays)','Players: academy and private players kept apart'],
+ anil:['Attendance: today’s spin nets (Aarav is marked present from his video)','Save attendance; Dev absent','Plan: add Coach Manager, then Fees: send reminders','Players → Insights for Dev (only what you can see)','Upload a session for Dev','Switch to Super admin and assign an editor','Switch to Priya to close the job, then assess and share','Invite a player'],
+ sanjay:['Pick Elite or your Batting Clinic at sign-in','Clinic: Attendance for the weekend batch (your own, not Elite’s)','Elite: mark attendance, upload for Sahil (academy pays)','Switch to your Batting Clinic from the header','Clinic: assess Tanvi’s session and share it (your plan pays)','Players: academy and private players kept apart'],
  kavya:['Attendance: Dev trains here on weekends, from Indiranagar','People: ask Ravi to move a player, permanently or for a while','Dashboard for Whitefield only','Mark branch attendance','Send fee reminders for Whitefield','Request 500 AI balls from Ravi (she can’t buy)','Switch to Ravi and approve it'],
  vikram:['Pick a workspace, then switch it from the header','Mark attendance at Elite','Upload, assess and share','Request more storage from the academy','Leave Deccan Cricket Academy'],
  priya:['Open job in Work queue: front and side synced','Accept AI tags and close the job','Check your own library in My library'],
@@ -263,7 +268,7 @@ function demoBar(){return `<div class="demo"><b>cric360</b><span>Clickable proto
 function tabsFor(p){const t=[];
  if(p.admin)t.push(['g','Super admin'],['aorgs','Organisations'],['apeople','People'],['aeditors','Editors'],['agrants','Grants'],['acover','Video coverage'],['alog','Audit log']);
  if(p.owner)t.push(['g','Academy'],['odash','Dashboard'],...(S.branches&&Object.values(S.branches).some(b=>b.org===p.owner[0])?[['obranches','Branches']]:[]),['opeople','People'],['ofees','Fees'],['oreq','Requests'],['oplan','Plan and rules']);
- if(p.coach){const w=O(ws(p));t.push(['g','Coaching · '+w.name],['chome','Home'],['cplayers','Players'],['csess','Sessions']);if(w.kind==='academy')t.push(['att','Attendance']);t.push(['cplan','Plan'])}
+ if(p.coach){const w=O(ws(p));t.push(['g','Coaching · '+w.name],['chome','Home'],['cplayers','Players'],['csess','Sessions']);if(w.kind==='academy')t.push(['att','Attendance']);else{t.push(['catt','Attendance']);if((S.cman||{})[w.id])t.push(['cfees','Fees'])}t.push(['cplan','Plan'])}
  if(p.manages){const o=Object.keys(p.manages)[0];const b=(S.branches||{})[p.manages[o][0]]||{};t.push(['g','Branch · '+(b.name||'')],['mdash','Dashboard'],['matt','Attendance'],['mfees','Fees'],['mpeople','People'],['mreq','Requests'])}
  if(p.editor)t.push(['g','Editing'],['queue','Work queue']);
  if(isPlayer(p)){t.push(['g','Playing']);if(p.academy)t.push(['ahome','Academy home']);t.push(['lib','My library'],['ins','My insights'],['cmp','Compare'],['plan','My plan']);const n=S.links.filter(l=>l.player===p.id&&l.status==='invited').length;if(n)t.push(['inv','Invites ('+n+')'])}
@@ -781,6 +786,61 @@ Object.assign(ACT,{
  billing:d=>{S.acad.billing=d.v;toast(d.v==='branch'?'Each branch now bills its own batches':'Extra batches are billed by the home branch')}
 });
 document.addEventListener('change',e=>{if(e.target.id==='enb'&&S.modal&&S.modal.kind==='enrol'){S.modal.b=e.target.value;render()}});
+render();
+}
+</script>
+<script>
+/* solo coach attendance + Coach Manager fees add-on */
+{
+const {VIEWS,ACT,MODALS,render}=window.C360;
+const val=id=>{const e=document.getElementById(id);return e?e.value:''};
+const CB=w=>((S.cbatches||(S.cbatches={}))[w]||(S.cbatches[w]=[]));
+const pref=w=>((S.cpref||(S.cpref={}))[w]||(S.cpref[w]={auto:true,alerts:true}));
+const hist=(w,x)=>{const h=(S.chist||(S.chist={}))[w]||(S.chist[w]={});return h[x]||(h[x]={p:0,n:0})};
+const myPl=(p,w)=>S.links.filter(l=>l.coach===p.id&&l.org===w&&(l.status==='active'||l.status==='consent')).map(l=>l.player);
+const vidToday=(w,x)=>S.sessions.some(s=>s.org===w&&s.player===x&&s.date==='Today');
+const marks=w=>((S.cmarks||(S.cmarks={}))[w]||(S.cmarks[w]={}));
+const pct=h=>h.n?Math.round(h.p/h.n*100)+'%':'–';
+const tgl=(on,act,label,sub)=>`<label class="ck"><input type="checkbox" data-act="${act}" ${on?'checked':''}><span><b>${label}</b><br><span class="xs mu">${sub}</span></span></label>`;
+
+VIEWS.catt=p=>{const w=ws(p),o=O(w);const bs=CB(w);const cur=bs.find(b=>b.id===S.params.cb)||bs[0];const m=marks(w);const pf=pref(w);
+ if(!cur)return `<div class="stack" style="gap:16px"><h1>Attendance</h1><div class="card stack"><b>No batches yet</b><span class="sm">Make a batch or a one-to-one slot, then mark attendance in a few taps.</span><button class="btn" data-act="modal" data-k="cbatch">+ New batch</button></div></div>`;
+ const pls=cur.players.filter(x=>myPl(p,w).includes(x));pls.forEach(x=>{if(!m[x]&&pf.auto&&vidToday(w,x))m[x]='P'});const pr=pls.filter(x=>m[x]==='P').length;
+ return `<div class="stack" style="gap:16px"><div class="row between"><div class="stack" style="gap:2px"><span class="sm mu">${esc(o.name)} · Today</span><h1>Attendance</h1></div><button class="btn gh" data-act="modal" data-k="cbatch">+ New batch</button></div>
+ ${bs.length>1?`<div class="seg" role="radiogroup" aria-label="Batch">${bs.map(b=>`<button role="radio" aria-checked="${b===cur}" class="${b===cur?'on':''}" data-act="cbsel" data-b="${b.id}">${esc(b.name)}</button>`).join('')}</div>`:`<b>${esc(cur.name)}</b>`}
+ <div class="card row between" style="background:#14201A;color:#fff;border:0"><span>${esc(cur.name)}</span><span class="kpi" style="font-size:22px">${pr} of ${pls.length} present</span></div>
+ <div class="card"><div class="list">${pls.map(x=>{const q=P(x);const a=m[x];const auto=a==='P'&&vidToday(w,x)&&pf.auto;return `<div class="li"><span class="av" aria-hidden="true">${esc(ini(q.name))}</span><span class="grow"><b>${esc(q.name)}</b><br><span class="xs mu">${auto?'Session video today · marked present for you':'This month '+pct(hist(w,x))}${q.age<18?' · under 18':''}</span></span><span class="seg"><button class="${a==='P'?'on':''}" data-act="cmark" data-pl="${x}" data-v="P">Present</button><button class="${a==='A'?'on':''}" data-act="cmark" data-pl="${x}" data-v="A">Absent</button></span></div>`}).join('')||'<div class="li sm mu">No players in this batch yet.</div>'}</div></div>
+ <div class="row"><button class="btn" data-act="csaveatt">Save attendance</button><button class="btn gh" data-act="modal" data-k="cbatch" data-id="${cur.id}">Edit batch</button></div>
+ <div class="g2"><div class="card stack"><b>This month</b>${myPl(p,w).map(x=>`<div class="row between sm"><span>${esc(P(x).name)}</span><span>${hist(w,x).p} of ${hist(w,x).n} · <b>${pct(hist(w,x))}</b></span></div>`).join('')}</div>
+ <div class="card stack"><b>Settings</b>${tgl(pf.auto,'cauto','Mark present automatically','When you upload a session video for a player that day')}${tgl(pf.alerts,'calerts','Alert parents of absences','Under-18 players with guardian consent only')}<span class="xs mu">Attendance is included in your Coach plan. Only you and each player see it.</span></div></div></div>`};
+
+MODALS.cbatch=m=>{const p=me(),w=ws(p);const b=m.id?CB(w).find(x=>x.id===m.id):null;return `<h2>${b?'Edit batch':'New batch'}</h2><label class="f" for="cbn">Name and timing<input id="cbn" type="text" value="${esc(b?b.name:'Sat · 8:00 AM one-to-one')}"></label><fieldset class="stack" style="border:0;padding:0;margin:0;gap:8px"><legend class="sm" style="margin-bottom:6px"><b>Players</b></legend>${myPl(p,w).map(x=>`<label class="ck"><input type="checkbox" class="cbp" value="${x}" ${b&&b.players.includes(x)?'checked':''}><span>${esc(P(x).name)}</span></label>`).join('')||'<span class="sm mu">Invite players first.</span>'}</fieldset><span class="xs mu">Players you already coach are added straight away: no second invite.</span><button class="btn" data-act="cbsave" data-id="${b?b.id:''}">${b?'Save batch':'Create batch'}</button><button class="btn gh" data-act="close">Cancel</button>`};
+
+VIEWS.cfees=p=>{const w=ws(p),o=O(w);const fs=((S.cfee||(S.cfee={}))[w]||[]);const due=fs.filter(f=>f.status!=='paid').length;
+ return `<div class="stack" style="gap:16px"><div class="row between"><div class="stack" style="gap:2px"><span class="sm mu">${esc(o.name)} · Coach Manager</span><h1>Fees · December</h1></div><button class="btn" data-act="cremind">Send reminders (${due})</button></div><div class="card"><div class="tbl"><table><thead><tr><th>Player</th><th>Amount</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>${fs.map(f=>`<tr><td><b>${esc(P(f.who).name)}</b></td><td style="white-space:nowrap">₹${f.amt.toLocaleString('en-IN')}</td><td>${esc(f.due)}</td><td><span class="bd ${f.status==='paid'?'g':f.status==='overdue'?'w':'b'}">${f.status[0].toUpperCase()+f.status.slice(1)}</span></td><td>${f.status==='paid'?'':`<button class="btn sm gh" data-act="cpaid" data-id="${f.id}">Mark paid (cash)</button>`}</td></tr>`).join('')}</tbody></table></div></div><span class="xs mu">UPI payment links go straight into your own account (${esc(p.id)}@okhdfc, sample). cric360 tracks payments and never holds the money.</span></div>`};
+
+const _cplan=VIEWS.cplan;
+VIEWS.cplan=p=>{const h=_cplan(p);const w=ws(p);if(O(w).kind!=='coach')return h;const on=(S.cman||{})[w];const n=myPl(p,w).length;
+ const card=`<div class="card stack"><b>Included in your Coach plan</b><span class="sm">Attendance for your batches and one-to-one slots, with parent alerts.</span></div><div class="card stack"><div class="row between"><b>Coach Manager add-on · fee tracking</b>${on?'<span class="bd g">Active</span>':''}</div><span class="sm">UPI payment links, WhatsApp and SMS reminders, and a list of dues for your private players.</span><span class="sm">₹15 per active player a month · ${n} active now = <b>₹${15*n} a month</b> (sample price)</span>${on?'<button class="btn gh sm" data-act="cmanoff">Remove add-on</button>':'<button class="btn" data-act="cmanon">Add Coach Manager</button>'}</div>`;
+ return h.replace(/<\/div>$/,card+'</div>')};
+
+const _lib=VIEWS.lib;
+VIEWS.lib=p=>{const h=_lib(p);const rows=Object.keys(S.chist||{}).filter(w=>(S.chist[w][p.id]||{}).n).map(w=>{const c=S.links.find(l=>l.org===w&&l.player===p.id);return `<div class="row between sm"><span>With Coach ${esc(first(P(c?c.coach:'').name||''))}</span><b>${pct(S.chist[w][p.id])} · ${S.chist[w][p.id].p} of ${S.chist[w][p.id].n} this month</b></div>`});
+ return rows.length?h.replace(/<\/div>$/,`<div class="card stack"><b>My attendance</b>${rows.join('')}<span class="xs mu">Each coach sees only their own sessions with you.</span></div></div>`):h};
+
+Object.assign(ACT,{
+ cbsel:d=>{S.params.cb=d.b},
+ cmark:d=>{marks(ws(me()))[d.pl]=d.v},
+ cauto:()=>{const f=pref(ws(me()));f.auto=!f.auto;toast(f.auto?'Players with a session video today are marked present':'Automatic marking off')},
+ calerts:()=>{const f=pref(ws(me()));f.alerts=!f.alerts;toast(f.alerts?'Parents will be alerted of absences':'Parent alerts off')},
+ csaveatt:()=>{const p=me(),w=ws(p);const m=marks(w);const cur=CB(w).find(b=>b.id===S.params.cb)||CB(w)[0];const pls=cur.players.filter(x=>myPl(p,w).includes(x));let ab=0,al=0;
+  pls.forEach(x=>{const v=m[x]||'P';const h=hist(w,x);h.n++;if(v==='P')h.p++;else{ab++;notify(x,'Marked absent today at '+cur.name);if(pref(w).alerts&&P(x).age<18&&P(x).consent!==false)al++}});S.cmarks[w]={};log('Saved attendance: '+cur.name);toast('Saved. '+ab+' absent'+(al?', '+al+' parent'+(al>1?'s':'')+' alerted':''))},
+ cbsave:d=>{const p=me(),w=ws(p);const name=val('cbn')||'New batch';const pl=[...document.querySelectorAll('.cbp:checked')].map(e=>e.value);if(d.id){const b=CB(w).find(x=>x.id===d.id);b.name=name;b.players=pl}else{const id='cb'+(++S.n);CB(w).push({id,name,players:pl});S.params.cb=id}S.modal=null;log((d.id?'Updated':'Created')+' batch '+name);toast(name+' · '+pl.length+' player'+(pl.length===1?'':'s'))},
+ cmanon:()=>{const p=me(),w=ws(p);(S.cman||(S.cman={}))[w]=true;(S.cfee||(S.cfee={}))[w]=myPl(p,w).map((x,i)=>({id:'cf'+(++S.n),who:x,amt:3000,due:'10 Dec',status:i%2?'due':'paid'}));log('Added Coach Manager to '+O(w).name);toast('Coach Manager added. Fees is in your menu.')},
+ cmanoff:()=>{const w=ws(me());S.cman[w]=false;toast('Coach Manager removed at the end of this month')},
+ cremind:()=>{const w=ws(me());const n=(S.cfee[w]||[]).filter(f=>f.status!=='paid');n.forEach(f=>notify(f.who,'Reminder: coaching fee due '+f.due));toast('Reminders sent to '+n.length)},
+ cpaid:d=>{const w=ws(me());const f=(S.cfee[w]||[]).find(x=>x.id===d.id);f.status='paid';toast('Marked paid')}
+});
 render();
 }
 </script>
