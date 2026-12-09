@@ -120,7 +120,7 @@ textarea{height:80px;padding:10px 12px;resize:vertical}
 <div id="app"><div class="demo"><b>cric360 prototype</b><span>Loading the demo…</span></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
-const KEY='cric360-demo-v11';
+const KEY='cric360-demo-v12';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const first=n=>String(n).split(' ')[0];
@@ -194,6 +194,8 @@ function seed(){return{
   mk({id:'s10',title:'Bowling nets · length',type:'Nets',date:'Wed 3 Dec',owner:'vikram',org:'o_elite',player:'aisha',balls:18,stage:'shared',sharedWith:['aisha'],editor:'farah',progress:18,key:[1,4,7,12],notes:{4:'Front knee braced well here.'},summary:'Consistent length; work on the yorker.',rating:3,drill:{text:'30 balls at the shoe target',due:'Fri 12 Dec'}}),
   mk({id:'s11',title:'Throwdowns · short ball',type:'Throwdowns',date:'Sat 29 Nov',owner:'dev',org:'o_dev',player:'dev',balls:14,stage:'mine'}),
   mk({id:'s12',title:'Private nets · cover drive',type:'Nets',date:'Fri 5 Dec',owner:'vikram',org:'o_vik',player:'nikhil',balls:16,stage:'ready',editor:'farah',progress:16}),
+  mk({id:'s18',title:'Private nets · playing the sweep',type:'Nets',date:'Wed 3 Dec',owner:'anil',org:'o_anil',player:'aarav',balls:16,stage:'shared',sharedWith:['aarav'],editor:'farah',progress:16,key:[2,6,11],notes:{6:'Front knee down early. Good, keep the head over it.',11:'Sweeping from outside off is risky here; play straight.'},summary:'Sweep is a real weapon. Pick the length before committing.',rating:4,drill:{text:'25 sweeps off a marked length',due:'Sat 13 Dec'}}),
+  mk({id:'s19',title:'Private nets · defence to spin',type:'Nets',date:'Sat 29 Nov',owner:'anil',org:'o_anil',player:'aarav',balls:14,stage:'shared',sharedWith:['aarav'],editor:'farah',progress:14,key:[1,5,9],notes:{5:'Soft hands. The ball dies at your feet.'},summary:'Defence is compact; use the feet more to the flighted ball.',rating:3}),
   mk({id:'s17',title:'Morning spin nets',type:'Nets',date:'Today',owner:'anil',org:'o_anil',player:'aarav',balls:12,stage:'waiting'}),
   mk({id:'s13',title:'Academy nets · playing spin',type:'Nets',date:'Fri 5 Dec',owner:'sanjay',org:'o_elite',player:'rohan',balls:18,stage:'shared',sharedWith:['rohan'],editor:'farah',progress:18,key:[2,7,11],notes:{7:'Good stride to the pitch of the ball.'},summary:'Using the feet well against spin.',rating:4,drill:{text:'20 balls coming down the track',due:'Sat 13 Dec'}}),
   mk({id:'s14',title:'Academy nets · leaving outside off',type:'Nets',date:'Today',owner:'sanjay',org:'o_elite',player:'sahil',balls:20,stage:'waiting'}),
