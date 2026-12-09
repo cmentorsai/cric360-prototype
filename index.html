@@ -313,7 +313,7 @@ VIEWS.picker=p=>`<div class="stack" style="gap:16px;padding-top:24px"><h1>Where 
 const {VIEWS,ACT,MODALS}=window.C360;
 /* player */
 const visible=pid=>S.sessions.filter(s=>s.owner===pid||s.sharedWith.includes(pid));
-const label=(s,pid)=>s.owner===pid?'<span class="bd">Mine</span>':`<span class="bd ${S.links.some(l=>l.coach===s.owner&&l.org==='o_anil')?'b':'c'}">From Coach ${esc(first(P(s.owner).name))}</span>`;
+const label=(s,pid)=>s.owner===pid?'<span class="bd">Mine</span>':O(s.org).kind==='academy'?`<span class="bd c">${esc(O(s.org).name)} · Coach ${esc(first(P(s.owner).name))}</span>`:`<span class="bd b">From Coach ${esc(first(P(s.owner).name))}</span>`;
 const ballsFor=(s,pid)=>{const all=[...Array(s.balls).keys()];if(s.owner===pid)return all;return s.share.balls==='key'&&s.key.length?s.key:all};
 window.C360.visible=visible;window.C360.ballsFor=ballsFor;
 
